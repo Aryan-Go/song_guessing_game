@@ -41,8 +41,6 @@
         <div class="categories" id="categories">
           <button class="category active" data-category="Bollywood" aria-pressed="true">Bollywood</button>
           <button class="category" data-category="Hollywood" aria-pressed="false">Hollywood</button>
-          <button class="category" data-category="Global" aria-pressed="false">Global</button>
-          <button class="category" data-category="All" aria-pressed="false">Mixed</button>
         </div>
         <h3>Release years</h3>
         <div class="presets" id="presets">
@@ -76,17 +74,26 @@
           <span class="round-badge" id="round-counter">Round 1</span>
         </div>
         <div class="stage" id="stage">
-          <div class="wave" id="wave" aria-hidden="true"></div>
           <div class="record" id="record" aria-hidden="true"><div class="record-label"><i></i></div></div>
-          <span class="stage-caption" id="stage-caption">Listen closely</span>
-        </div>
-        <div class="player">
-          <button id="play" class="play" aria-label="Play clip">▶</button>
-          <div class="play-info">
-            <strong id="play-label">Play the snippet</strong>
-            <span id="clip-label">1% unlocked</span>
+          <div class="stage-artwork" id="stage-artwork" hidden></div>
+          <div class="stage-player">
+            <span class="stage-caption" id="stage-caption">Listen closely</span>
+            <div class="player">
+              <button id="play" class="play" aria-label="Play clip">▶</button>
+              <div class="play-info">
+                <strong id="play-label">Play the snippet</strong>
+                <span id="clip-label">1% unlocked</span>
+              </div>
+            </div>
+            <div class="clip-timeline" id="clip-progress" role="progressbar" aria-label="Clip playback" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+              <div class="clip-fill"></div>
+              <div class="clip-playhead"></div>
+            </div>
+            <div class="clip-times">
+              <span id="elapsed-time">0:00.0</span>
+              <span id="clip-time">—</span>
+            </div>
           </div>
-          <span id="clip-time" class="time">0:00</span>
         </div>
         <div class="attempts" id="attempts" aria-label="Six attempts"></div>
         <div class="attempt-labels"><span id="attempt-label">Attempt 1 of 6</span></div>
@@ -106,10 +113,9 @@
         <div id="answer" class="answer" hidden>
           <p id="answer-status"></p>
           <div class="answer-track">
-            <div id="answer-artwork"></div>
-            <div><h3 id="answer-title"></h3><p id="answer-meta"></p></div>
+            <div><h3 id="answer-title"></h3><p id="answer-meta"></p><p id="answer-year"></p></div>
           </div>
-          <a id="answer-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Listen on Audius</a>
+          <div class="answer-links"><a id="answer-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Listen on Audius</a><a id="year-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Verify release year</a></div>
           <button id="next" class="primary">Next track</button>
         </div>
         <p id="feedback" role="status" class="feedback"></p>
@@ -120,7 +126,7 @@
       <span id="library-label" class="library-label">Connecting to live music…</span>
       <details class="library-note">
         <summary id="library-heading">About the library</summary>
-        <p id="library-description">Audius provides independent music, covers, remixes and soundtrack-inspired tracks.</p>
+        <p id="library-description">Songs are matched to independently verified release metadata before they enter the game. Bollywood contains film music; Hollywood includes English hits and film music.</p>
         <a id="provider-link" class="source-link" href="https://audius.co" target="_blank" rel="noopener noreferrer">Powered by Audius</a>
       </details>
     </footer>
@@ -131,7 +137,7 @@
     <ol>
       <li>Choose a collection and release years.</li>
       <li>Listen to a short snippet of the mystery song.</li>
-      <li>Search by song, movie or artist, then select your guess.</li>
+      <li>Search by song, movie or artist. Small typos are fine. Select your guess.</li>
       <li>Each incorrect guess or skip unlocks more audio.</li>
       <li>Guess early for more points and keep your streak alive.</li>
     </ol>
@@ -139,15 +145,15 @@
   <dialog id="import-dialog">
     <button class="close" type="button" aria-label="Close">×</button>
     <h2>Add your music</h2>
-    <p>Import a full recording you have permission to use. Files stay in this browser session.</p>
+    <p>Import a full recording you have permission to use. Only songs with independently verified original release years are eligible.</p>
     <form id="import-form">
       <label>Audio file<input type="file" name="audio" accept="audio/*" required></label>
       <label>Song title<input name="title" required maxlength="120"></label>
       <label>Movie / album<input name="movie" maxlength="120"></label>
       <label>Artists (comma-separated)<input name="artists" required maxlength="200"></label>
       <div class="year-fields">
-        <label>Category<select name="category"><option>Bollywood</option><option>Hollywood</option><option>Global</option></select></label>
-        <label>Release year<input name="year" type="number" min="1900" max="2100" value="2015" required></label>
+        <label>Category<select name="category"><option>Bollywood</option><option>Hollywood</option></select></label>
+        <label>Original release year<input name="year" type="number" min="1900" max="2100" value="2015" required></label>
       </div>
       <button class="primary" type="submit">Add track</button>
       <p id="import-status" role="status"></p>

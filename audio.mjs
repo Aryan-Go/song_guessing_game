@@ -52,7 +52,7 @@ export function stopAudio() {
 
 // Stream directly from the official provider. Use the media clock so buffering
 // does not consume any of the unlocked listening time.
-async function streamClip(track, attempt, request, onEnd, onError) {
+async function streamClip(track, attempt, request, onEnd, onError, onProgress) {
   const audio = new Audio(track.streamUrl);
   media = audio;
   audio.preload = 'metadata';
@@ -68,26 +68,35 @@ async function streamClip(track, attempt, request, onEnd, onError) {
   if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
     throw new Error('The stream did not report a full duration');
   }
+  if (track.verifiedDuration && Math.abs(audio.duration - track.verifiedDuration) > 4) {
+    throw new Error('The live recording duration does not match the verified release');
+  }
   const seconds = clipSeconds(audio.duration, attempt);
   track.duration = audio.duration;
   const finish = () => {
     if (request !== playbackRequest) return;
+    clearInterval(clipTimer);
+    audio.pause();
+    onProgress(Math.min(audio.currentTime, seconds), seconds);
     onEnd();
   };
   audio.onended = finish;
   audio.onerror = () => {
     if (request === playbackRequest) onError(new Error('Music stream interrupted'));
   };
+  onProgress(0, seconds);
   clipTimer = setInterval(() => {
+    if (request !== playbackRequest) return;
     if (audio.currentTime >= seconds) finish();
+    else onProgress(audio.currentTime, seconds);
   }, 15);
   return seconds;
 }
 
-export async function playClip(track, attempt, onEnd, onError) {
+export async function playClip(track, attempt, onEnd, onError, onProgress = () => {}) {
   stopAudio();
   const request = playbackRequest;
-  if (track.streamUrl) return streamClip(track, attempt, request, onEnd, onError);
+  if (track.streamUrl) return streamClip(track, attempt, request, onEnd, onError, onProgress);
   context ??= new AudioContext();
   await context.resume();
   if (activeTrack !== track.id) {
@@ -101,12 +110,20 @@ export async function playClip(track, attempt, onEnd, onError) {
   source = context.createBufferSource();
   source.buffer = activeBuffer;
   source.connect(context.destination);
+  const startedAt = context.currentTime;
   source.onended = () => {
+    if (request !== playbackRequest) return;
+    clearInterval(clipTimer);
     source?.disconnect();
     source = null;
+    onProgress(seconds, seconds);
     onEnd();
   };
   source.start(0, 0, seconds);
+  onProgress(0, seconds);
+  clipTimer = setInterval(() => {
+    if (request === playbackRequest) onProgress(Math.min(context.currentTime - startedAt, seconds), seconds);
+  }, 15);
   return seconds;
 }
 

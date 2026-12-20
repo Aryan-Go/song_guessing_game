@@ -9,6 +9,7 @@ Read [GUARDRAILS.md](GUARDRAILS.md) before editing. Apply [clean-code](skills/cl
 - `game.mjs` contains pure filtering, search and scoring rules.
 - `catalog.mjs` describes the original demo tracks.
 - `audius.mjs` retrieves and maps the live music catalog.
+- `recording-years.mjs` validates original release evidence. `verified-recordings.mjs` stores source-backed references and `verified-library.mjs` stores the validated playable catalog, refreshed with `npm run catalog:verify`.
 - `audio.mjs` handles audio loading, synthesis and playback.
 - `app.mjs` connects game rules to the interface.
 

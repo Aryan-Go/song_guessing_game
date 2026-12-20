@@ -18,10 +18,6 @@ const entries = [
   ['Hold the Horizon', 'Far From Home', 'Theo Lane, Lena Vale', 'Hollywood', 2020],
   ['Electric Dreams', 'Neon Skies', 'The Northlights', 'Hollywood', 2024],
   ['Morning Raga', 'First Light', 'Kabir Das', 'Bollywood', 1996],
-  ['Velvet Moon', 'Moonlit Avenue', 'Sofia Reed', 'Global', 2005],
-  ['Mirage City', 'Mirage', 'Sofia Reed, Eli Park', 'Global', 2012],
-  ['Seaside Echoes', 'Blue Coast', 'Eli Park', 'Global', 2016],
-  ['Midnight Bloom', 'Bloom', 'Sofia Reed', 'Global', 2021],
 ];
 
 export const demoTracks = entries.map(([title, movie, artists, category, year], index) => ({

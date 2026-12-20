@@ -1,20 +1,40 @@
+import { verifyTrackYear } from './recording-years.mjs';
+import { verifiedRecordings } from './verified-recordings.mjs';
+import { verifiedLibrary } from './verified-library.mjs';
+import { searchTracks } from './game.mjs';
+
 const API = 'https://api.audius.co/v1';
 const COLLECTIONS = {
   Bollywood: ['bollywood', 'hindi', 'indian music', 'Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar'],
-  Hollywood: ['hollywood soundtrack', 'film score', 'movie soundtrack', 'Hans Zimmer', 'John Williams'],
-  Global: ['pop', 'rock', 'dance', 'world music'],
+  Hollywood: ['hollywood soundtrack', 'film score', 'movie soundtrack', 'Hans Zimmer', 'John Williams',
+    'My Heart Will Go On', 'Skyfall', 'Shallow', 'See You Again', 'Lose Yourself',
+    'Let It Go', 'Eye of the Tiger', 'A Thousand Years', 'I Will Always Love You',
+    'Adele', 'Celine Dion', 'Lady Gaga', 'Whitney Houston', 'Eminem', 'Elton John', 'Queen',
+    'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd'],
 };
-const ARTIST_QUERIES = new Set(['Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar', 'Hans Zimmer', 'John Williams']);
+const ARTIST_QUERIES = new Set(['Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar', 'Hans Zimmer', 'John Williams',
+  'Adele', 'Celine Dion', 'Lady Gaga', 'Whitney Houston', 'Eminem', 'Elton John', 'Queen',
+  'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd']);
 
 function compactText(value) {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 }
 
 // Uploaded recordings often include the performer in a filename or video title.
-const KNOWN_ARTISTS = [...ARTIST_QUERIES, 'Atif Aslam', 'Alka Yagnik', 'Jasleen Royal',
+const KNOWN_ARTISTS = [...ARTIST_QUERIES, 'Celine Dion', 'Céline Dion', 'Adele', 'Lady Gaga', 'Bradley Cooper',
+  'Wiz Khalifa', 'Charlie Puth', 'Eminem', 'Idina Menzel', 'Survivor', 'Christina Perri', 'Whitney Houston', 'Atif Aslam', 'Alka Yagnik', 'Jasleen Royal',
   'Jubin Nautiyal', 'Tulsi Kumar', 'Chinmayi Sripada', 'Sonu Nigam', 'Lata Mangeshkar',
   'Shankar Mahadevan', 'Mohit Chauhan', 'Sunidhi Chauhan', 'Mithoon', 'Pritam',
   'Vishal Mishra', 'Tanishk Bagchi', 'Saad Lamjarred', 'Asha Bhosle', 'Udit Narayan'];
+
+const HOLLYWOOD_ARTISTS = ['Hans Zimmer', 'John Williams', 'Celine Dion', 'Céline Dion', 'Adele', 'Lady Gaga', 'Bradley Cooper',
+  'Wiz Khalifa', 'Charlie Puth', 'Eminem', 'Idina Menzel', 'Survivor', 'Christina Perri', 'Whitney Houston', 'Elton John', 'Queen',
+  'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd'];
+
+export function knownTrackArtists(track) {
+  const allowed = track.category === 'Hollywood' ? HOLLYWOOD_ARTISTS : KNOWN_ARTISTS.filter(artist => !HOLLYWOOD_ARTISTS.includes(artist));
+  return track.artists.filter(artist => allowed.some(known => compactText(artist) === compactText(known)));
+}
 
 function readableText(value) {
   let text = value;
@@ -81,7 +101,7 @@ export function toAudiusTrack(record, category) {
   const year = Number(record.release_date?.slice(0, 4));
   if (!record.id || !record.title || !record.is_streamable || record.is_stream_gated
       || record.is_unlisted || record.is_available === false || record.is_delete
-      || record.duration <= 0 || !Number.isFinite(record.duration) || !year) return null;
+      || record.duration <= 0 || !Number.isFinite(record.duration)) return null;
   // Exclude obvious compilations and non-song clips from a single-song quiz.
   if (record.duration > 900 && /mix|songs|playlist|jukebox|collection|album|set/i.test(record.title)) return null;
   if (/\b(podcast|audiobook|ringtone|recitation|quran)\b/i.test(record.title.replaceAll('_', ' '))) return null;
@@ -101,7 +121,9 @@ export function toAudiusTrack(record, category) {
     movie: record.album_backlink?.playlist_name ?? '',
     artists: credits,
     category,
-    year,
+    providerYear: Number.isInteger(year) && year > 0 ? year : null,
+    isrc: record.isrc ?? '',
+    isAlternateRecording: Boolean(record.cover_original_song_title || record.cover_original_artist || record.remix_of?.tracks?.length),
     duration: record.duration,
     source: 'audius',
     streamUrl: `${API}/tracks/${encodeURIComponent(record.id)}/stream?app_name=NeedleDrop`,
@@ -111,8 +133,9 @@ export function toAudiusTrack(record, category) {
   };
 }
 
-export async function loadAudiusTracks(category, keyword = '', signal, offset = 0) {
-  const categories = category === 'All' ? Object.keys(COLLECTIONS) : [category];
+export async function loadAudiusCandidates(category, keyword = '', signal, offset = 0) {
+  if (!COLLECTIONS[category]) return [];
+  const categories = [category];
   const requests = categories.flatMap(collection => {
     const queries = keyword ? [`${COLLECTIONS[collection][0]} ${keyword}`, keyword] : COLLECTIONS[collection];
     return queries.map(async query => {
@@ -136,4 +159,23 @@ export async function loadAudiusTracks(category, keyword = '', signal, offset = 
     for (const track of result.value) tracks.set(track.id, track);
   }
   return [...tracks.values()].sort((a, b) => b.playCount - a.playCount);
+}
+
+export function verifiedPool(candidates, references) {
+  const unique = new Map();
+  for (const candidate of candidates) {
+    const track = verifyTrackYear(candidate, references);
+    if (track && !unique.has(track.recordingKey)) unique.set(track.recordingKey, track);
+  }
+  return [...unique.values()];
+}
+
+export async function loadAudiusTracks(category, keyword = '', signal, offset = 0) {
+  if (offset === 0) {
+    const cached = verifiedPool(verifiedLibrary.filter(track => track.category === category), verifiedRecordings);
+    const matches = keyword ? searchTracks(cached, keyword) : cached;
+    if (matches.length) return matches;
+  }
+  const candidates = await loadAudiusCandidates(category, keyword, signal, offset);
+  return verifiedPool(candidates, verifiedRecordings);
 }
