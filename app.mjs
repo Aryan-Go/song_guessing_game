@@ -51,8 +51,6 @@ function updatePool() {
   const needsLoad = live && onlineCacheKey !== onlineKey(settings);
   const count = settings.valid && !needsLoad ? selectionPool(settings).length : 0;
   $('catalog-keyword-label').hidden = !live;
-  $('bollywood-description').textContent = live ? 'Hindi & Bollywood-inspired' : 'Hindi cinema';
-  $('hollywood-description').textContent = live ? 'Film score & soundtrack' : 'English soundtracks';
   $('pool').textContent = !settings.valid ? 'Enter a valid release year range.'
     : loading ? 'Finding tracks…'
     : needsLoad ? 'Start a game to search the live catalog.'
@@ -61,7 +59,9 @@ function updatePool() {
   $('load-more').hidden = !live || needsLoad || onlineExhausted;
   $('load-more').disabled = loading || !settings.valid;
   document.querySelectorAll('#presets button').forEach(button => {
-    button.classList.toggle('active', button.dataset.from === $('from').value && button.dataset.to === $('to').value);
+    const active = button.dataset.from === $('from').value && button.dataset.to === $('to').value;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
   });
 }
 
@@ -80,6 +80,7 @@ function clearGuess() {
   $('search').value = '';
   $('results').hidden = true;
   $('selected').hidden = true;
+  $('selected').replaceChildren();
   $('submit').disabled = true;
 }
 
@@ -96,7 +97,7 @@ function renderAttempt() {
     $('attempts').append(bar);
   });
   $('attempt-label').textContent = `Attempt ${attempt + 1} of 6`;
-  $('clip-label').textContent = `${CLIP_PERCENTAGES[attempt]}% of the track unlocked`;
+  $('clip-label').textContent = `${CLIP_PERCENTAGES[attempt]}% unlocked`;
   $('clip-time').textContent = track ? `${clipSeconds(track.duration, attempt).toFixed(1)}s` : '—';
 }
 
@@ -112,7 +113,7 @@ function nextTrack() {
     }
   }
   track = deck.pop();
-  $('round-counter').textContent = `ROUND ${String(played + 1).padStart(2, '0')}`;
+  $('round-counter').textContent = `Round ${played + 1}`;
   $('round-title').textContent = track ? 'Mystery track' : 'No tracks available';
   $('stage-caption').textContent = 'Listen closely';
   $('answer').hidden = true;
@@ -158,10 +159,10 @@ async function startGame() {
   pool = selectionPool(settings);
   deck = shuffle(pool);
   score = streak = solved = played = 0;
-  $('game-category').textContent = `${settings.category.toUpperCase()} / ${settings.from}–${settings.to}`;
+  $('game-category').textContent = `${settings.category === 'All' ? 'Mixed' : settings.category} · ${settings.from === 1900 && settings.to === 2026 ? 'All years' : `${settings.from}–${settings.to}`}`;
   const demoMode = settings.source === 'demo';
   $('library-label').textContent = live ? 'Audius live catalog' : demoMode ? 'Original demo library' : 'Your imported music';
-  $('library-heading').textContent = live ? 'Live music' : demoMode ? 'Demo mode' : 'Your music library';
+  $('library-heading').textContent = 'About the library';
   $('library-description').textContent = live
     ? `${pool.length} tracks in this game. Live collections include independent music, covers, remixes and soundtracks. Years refer to the listed recording release.`
     : demoMode ? 'Original instrumental tracks with fictional credits.' : `${imported.length} imported tracks available in this browser session.`;
@@ -175,7 +176,10 @@ $('categories').addEventListener('click', event => {
   const button = event.target.closest('[data-category]');
   if (!button) return;
   category = button.dataset.category;
-  document.querySelectorAll('.category').forEach(item => item.classList.toggle('active', item === button));
+  document.querySelectorAll('.category').forEach(item => {
+    item.classList.toggle('active', item === button);
+    item.setAttribute('aria-pressed', String(item === button));
+  });
   updatePool();
 });
 $('presets').addEventListener('click', event => {
@@ -248,6 +252,33 @@ $('play').addEventListener('click', async () => {
   }
 });
 
+function makeArtwork(song) {
+  const cover = document.createElement('span');
+  cover.className = 'track-art';
+  cover.setAttribute('aria-hidden', 'true');
+  cover.textContent = '♪';
+  if (song.artwork) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.src = song.artwork;
+    cover.append(image);
+  }
+  return cover;
+}
+
+function trackDetails(song) {
+  const details = document.createElement('span');
+  details.className = 'track-details';
+  const title = document.createElement('strong');
+  const artists = document.createElement('small');
+  title.textContent = song.title;
+  artists.textContent = song.artists.join(', ');
+  details.append(title, artists);
+  return details;
+}
+
 $('search').addEventListener('input', () => {
   selected = null;
   $('selected').hidden = true;
@@ -256,17 +287,16 @@ $('search').addEventListener('input', () => {
   const matches = searchTracks(pool, query);
   $('results').replaceChildren();
   $('results').hidden = !query;
+  const searchBounds = $('search').getBoundingClientRect();
+  $('results').classList.toggle('above', window.innerHeight - searchBounds.bottom < 220 && searchBounds.top > 220);
   for (const match of matches) {
     const button = document.createElement('button');
-    const title = document.createElement('strong');
-    const details = document.createElement('small');
-    title.textContent = match.title;
-    details.textContent = [match.movie, match.artists.join(', '), match.year].filter(Boolean).join(' · ');
-    button.append(title, details);
+    button.type = 'button';
+    button.append(makeArtwork(match), trackDetails(match));
     button.addEventListener('click', () => {
       selected = match;
       $('search').value = match.title;
-      $('selected').textContent = details.textContent;
+      $('selected').replaceChildren(makeArtwork(match), trackDetails(match));
       $('selected').hidden = false;
       $('results').hidden = true;
       $('submit').disabled = false;
@@ -300,7 +330,8 @@ function finishRound(correct) {
   $('answer').hidden = false;
   $('answer-status').textContent = correct ? `Correct! +${POINTS[attempt]} points` : 'Good try! The answer was…';
   $('answer-title').textContent = track.title;
-  $('answer-meta').textContent = [track.movie, track.artists.join(', '), track.year].filter(Boolean).join(' · ');
+  $('answer-meta').textContent = track.artists.join(', ');
+  $('answer-artwork').replaceChildren(makeArtwork(track));
   $('answer-link').hidden = !track.sourceUrl;
   if (track.sourceUrl) $('answer-link').href = track.sourceUrl;
   $('stage-caption').textContent = correct ? 'Track identified' : 'Track revealed';

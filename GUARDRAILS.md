@@ -6,6 +6,6 @@
 - Compute every clip from the actual full recording duration from decoded local audio or streaming media metadata. Stop playback on changes of round, attempt or category. A playback error must never consume an attempt.
 - Validate imported files and metadata. Render user-supplied metadata using textContent, never HTML interpolation.
 - Keep secrets out of browser code and source control. Use audio with appropriate permission for the game. Never scrape or bypass provider restrictions.
-- Keep the interface usable on mobile and with a keyboard. Show loading, empty and error states.
+- Keep the interface light, focused on gameplay and usable on mobile and with a keyboard. Show loading, empty and error states. Search rows contain the song title, credited artists and cover artwork when available. Preserve raw metadata for search and do not invent credits or cover images.
 - Test behavior through the normal entry point. Cover percentage calculations, filtering, search and scoring with focused regression checks.
 - Keep changes within the request. Avoid speculative dependencies, large rewrites and generated boilerplate.

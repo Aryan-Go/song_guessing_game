@@ -15,7 +15,7 @@ Open http://127.0.0.1:4173. Run `npm test` for the game-rule tests.
 ## Gameplay
 
 - Select a collection and an era, then start a new game.
-- Play the snippet and search for a track using its title, movie or any credited artist. Select a result and submit it.
+- Play the snippet and search for a track using its title, movie or any credited artist. Search results show a cleaned title, artist names and provider cover artwork. Select a result and submit it.
 - Skip or guess incorrectly to unlock a longer snippet. Earn 100, 80, 60, 40, 25 or 10 points depending on the successful attempt.
 - Play shuffled rounds from the selected collection. Score, streak and completion counts last for the session.
 

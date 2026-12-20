@@ -33,10 +33,13 @@ test('Audius mapping preserves real recording dates and artist aliases, excludes
     artists: [{ name: 'Artist One' }, { name: 'Artist Two' }], user: { name: 'Uploader' },
     cover_original_artist: 'Original Singer', cover_original_song_title: 'Original Title',
     album_backlink: { playlist_name: 'Movie Soundtrack' }, permalink: '/uploader/cover',
+    artwork: { '150x150': 'https://example.com/cover.jpg' },
   };
   const track = toAudiusTrack(record, 'Bollywood');
   assert.equal(track.year, 2015);
   assert.equal(track.duration, 240);
+  assert.equal(track.artwork, 'https://example.com/cover.jpg');
+  assert.deepEqual(track.artists, ['Artist One', 'Artist Two']);
   assert.ok(track.streamUrl.includes('/tracks/test123/stream'));
   for (const query of ['Artist Two', 'Original Singer', 'Original Title', 'Movie Soundtrack']) {
     assert.deepEqual(searchTracks([track], query), [track]);
@@ -44,4 +47,20 @@ test('Audius mapping preserves real recording dates and artist aliases, excludes
   assert.equal(toAudiusTrack({ ...record, is_stream_gated: true }, 'Bollywood'), null);
   assert.equal(toAudiusTrack({ ...record, release_date: null }, 'Bollywood'), null);
   assert.equal(toAudiusTrack({ ...record, title: 'Bollywood songs collection', duration: 4500 }, 'Bollywood'), null);
+});
+
+
+test('upload filename cleanup keeps real song names and explicit artist credits', async () => {
+  const { cleanSongTitle, toAudiusTrack } = await import('./audius.mjs');
+  assert.equal(cleanSongTitle('01. Kabhi Jo Baadal Barse-Arijit Singh (Deshimc.net)'), 'Kabhi Jo Baadal Barse');
+  assert.equal(cleanSongTitle('Guli_Mata_-_Saad_Lamjarred___Shreya_Ghoshal(256k)'), 'Guli Mata');
+  assert.equal(cleanSongTitle('Dhokha Arijit Singh 128 Kbps'), 'Dhokha');
+  assert.equal(cleanSongTitle('Song (Official Lyric Video)'), 'Song');
+  assert.equal(cleanSongTitle('Martin Garrix & Arijit Singh - Angels For Each Other [RMX]'), 'Angels For Each Other [RMX]');
+  assert.equal(cleanSongTitle('Arijit Singh - Tum Hi Ho (fingerstyle cover)'), 'Tum Hi Ho (fingerstyle cover)');
+  const track = toAudiusTrack({ id: 'test', title: 'Kabhi Jo Baadal Barse-Arijit Singh (Deshimc.net)', release_date: '2013-01-01',
+    duration: 225, is_streamable: true, user: { name: 'Uploader' } }, 'Bollywood');
+  assert.equal(track.title, 'Kabhi Jo Baadal Barse');
+  assert.deepEqual(track.artists, ['Arijit Singh']);
+  assert.deepEqual(searchTracks([track], 'deshimc'), [track]);
 });
