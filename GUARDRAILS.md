@@ -1,0 +1,11 @@
+# Engineering guardrails
+
+- Prefer readable names, flat control flow and small, focused functions. Add abstractions only when they remove actual duplication or complexity.
+- Keep game logic independent of the DOM and audio engine. Keep track metadata separate from sound data.
+- Use stable track IDs, inclusive release-year boundaries and all credited artists in search.
+- Compute every clip from the actual full recording duration from decoded local audio or streaming media metadata. Stop playback on changes of round, attempt or category. A playback error must never consume an attempt.
+- Validate imported files and metadata. Render user-supplied metadata using textContent, never HTML interpolation.
+- Keep secrets out of browser code and source control. Use audio with appropriate permission for the game. Never scrape or bypass provider restrictions.
+- Keep the interface usable on mobile and with a keyboard. Show loading, empty and error states.
+- Test behavior through the normal entry point. Cover percentage calculations, filtering, search and scoring with focused regression checks.
+- Keep changes within the request. Avoid speculative dependencies, large rewrites and generated boilerplate.
