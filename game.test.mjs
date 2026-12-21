@@ -167,6 +167,33 @@ test('iTunes preview mapping builds high-res artwork, deduplicates by earliest y
   const deduped = deduplicateItunesTracks([reissue, older]);
   assert.equal(deduped.length, 1);
   assert.equal(deduped[0].year, 2013);
+  // Reject South Indian genres from Bollywood and collapse Part 1/2/3 & version variants into one song.
+  assert.equal(toItunesTrack({
+    trackId: 2001, trackName: 'Azhagiye', artistName: 'A.R. Rahman', primaryGenreName: 'Tamil',
+    collectionName: 'Kaatru Veliyidai (Original Motion Picture Soundtrack)',
+    releaseDate: '2017-01-01T00:00:00Z', trackTimeMillis: 220000,
+    previewUrl: 'https://audio-ssl.itunes.apple.com/tamil.m4a',
+  }, 'Bollywood'), null);
+  assert.equal(toItunesTrack({
+    trackId: 2002, trackName: 'Dekha Ek Khwab, Pt. 2', artistName: 'Lata Mangeshkar', primaryGenreName: 'Bollywood',
+    collectionName: 'Silsila (Original Motion Picture Soundtrack)',
+    releaseDate: '1981-01-01T00:00:00Z', trackTimeMillis: 260000,
+    previewUrl: 'https://audio-ssl.itunes.apple.com/pt2.m4a',
+  }, 'Bollywood'), null);
+  const pt1 = toItunesTrack({
+    trackId: 2003, trackName: 'Dekha Ek Khwab, Pt. 1', artistName: 'Lata Mangeshkar', primaryGenreName: 'Bollywood',
+    collectionName: 'Silsila (Original Motion Picture Soundtrack)',
+    releaseDate: '1981-01-01T00:00:00Z', trackTimeMillis: 260000,
+    previewUrl: 'https://audio-ssl.itunes.apple.com/pt1.m4a',
+  }, 'Bollywood');
+  const duet = toItunesTrack({
+    trackId: 2004, trackName: 'Dekha Ek Khwab (Duet)', artistName: 'Kishore Kumar', primaryGenreName: 'Bollywood',
+    collectionName: 'Silsila (Original Motion Picture Soundtrack)',
+    releaseDate: '1981-01-01T00:00:00Z', trackTimeMillis: 260000,
+    previewUrl: 'https://audio-ssl.itunes.apple.com/duet.m4a',
+  }, 'Bollywood');
+  assert.equal(pt1.title, 'Dekha Ek Khwab');
+  assert.equal(deduplicateItunesTracks([pt1, duet]).length, 1);
 });
 
 test('the saved Apple Music preview catalog has 100+ songs per era with artwork and preview URLs', async () => {
@@ -191,6 +218,6 @@ test('mixed catalog merges Audius and Apple Music, preferring full-length Audius
   assert.equal(merged[0].source, 'audius');
   assert.equal(merged[0].artwork, 'https://is1-ssl.mzstatic.com/art.jpg');
   const liveBollywood = await loadMixedCatalog('Bollywood');
-  assert.ok(liveBollywood.length > 2000);
+  assert.ok(liveBollywood.length > 1500);
   assert.ok(liveBollywood.some(t => t.source === 'audius') && liveBollywood.some(t => t.source === 'itunes'));
 });

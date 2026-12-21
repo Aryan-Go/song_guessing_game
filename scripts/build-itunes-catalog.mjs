@@ -80,9 +80,10 @@ async function saveLibrary(tracks) {
 
 let allTracks = [...itunesLibrary];
 const selectedCategories = process.argv[3] ? [process.argv[3]] : ['Bollywood', 'Hollywood'];
+const resetCategory = process.argv.includes('--reset');
 
 for (const category of selectedCategories) {
-  let categoryTracks = allTracks.filter(track => track.category === category);
+  let categoryTracks = resetCategory ? [] : allTracks.filter(track => track.category === category);
   for (const query of QUERIES[category] ?? []) {
     const counts = eraCounts(categoryTracks);
     if (allErasMet(counts)) {
