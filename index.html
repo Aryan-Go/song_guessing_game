@@ -10,38 +10,33 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">◉</span> needle<span>drop</span></a>
-      <div class="header-actions">
-        <button class="text-button" id="how">How to play</button>
-        <button class="outline" id="import-open">+ Add music</button>
-      </div>
-    </div>
-  </header>
-  <main>
-    <div class="page-heading">
-      <div>
-        <h1>Guess the song.</h1>
-        <p class="subtle">Pick an era, listen to the clip and name that tune.</p>
-      </div>
       <div class="session-stats" aria-label="Session stats">
         <div><span>Score</span><strong id="score">0</strong></div>
         <div><span>Streak</span><strong id="streak">0</strong></div>
         <div><span>Guessed</span><strong><span id="solved">0</span><span class="stat-total"> / <span id="played">0</span></span></strong></div>
       </div>
+      <div class="header-actions">
+        <button class="text-button" id="how">How to play</button>
+      </div>
     </div>
-    <div class="layout">
-      <aside class="sidebar" aria-label="Game settings">
-        <h2>Game settings</h2>
-        <label class="field-label" for="music-source">Music library</label>
-        <select id="music-source">
-          <option value="audius">Live music · Audius</option>
-          <option value="demo">Demo tracks</option>
-          <option value="imported" disabled>My imported music</option>
-        </select>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" aria-label="Game settings">
+      <div class="sidebar-head">
+        <h1>Guess the song.</h1>
+        <p class="subtle">Pick a collection and era — listen closely and name that tune.</p>
+      </div>
+
+      <div class="control-block">
         <h3>Collection</h3>
         <div class="categories" id="categories">
           <button class="category active" data-category="Bollywood" aria-pressed="true">Bollywood</button>
           <button class="category" data-category="Hollywood" aria-pressed="false">Hollywood</button>
         </div>
+      </div>
+
+      <div class="control-block">
         <h3>Release years</h3>
         <div class="presets" id="presets">
           <button data-from="1990" data-to="1999" aria-pressed="false">90s</button>
@@ -55,29 +50,47 @@
           <span aria-hidden="true">–</span>
           <label>To<input id="to" type="number" min="1900" max="2100" value="2026"></label>
         </div>
-        <details class="keyword-filter" id="catalog-keyword-label">
-          <summary>Catalog keyword</summary>
-          <input id="catalog-keyword" type="search" aria-label="Catalog keyword" placeholder="Artist, genre or theme" maxlength="80">
+      </div>
+
+      <details class="keyword-filter" id="catalog-keyword-label">
+        <summary>Filter by artist or keyword</summary>
+        <input id="catalog-keyword" type="search" aria-label="Catalog keyword" placeholder="Arijit, Taylor Swift, 90s film…" maxlength="80">
+      </details>
+
+      <button class="primary start" id="new-game">Start new game</button>
+      <p id="pool" class="pool-status" role="status"></p>
+
+      <footer class="rail-footer">
+        <span id="library-label" class="library-label">Live music ready</span>
+        <details class="library-note">
+          <summary id="library-heading">About this mix</summary>
+          <p id="library-description">Blends verified full-length Audius recordings and official Apple Music 30-second previews across Bollywood and Hollywood eras.</p>
         </details>
-        <button class="primary start" id="new-game">New game</button>
-        <div class="catalog-status">
-          <p id="pool" role="status"></p>
-          <button class="text-button" id="load-more" hidden>Load more</button>
-        </div>
-      </aside>
-      <section class="game-card" aria-label="Song guessing game">
+      </footer>
+    </aside>
+
+    <section class="deck" aria-label="Song guessing game">
+      <div class="game-card">
         <div class="game-top">
           <div>
-            <p class="game-category" id="game-category">Bollywood / All years</p>
+            <p class="game-category" id="game-category">Bollywood · All years</p>
             <h2 id="round-title">Mystery track</h2>
           </div>
           <span class="round-badge" id="round-counter">Round 1</span>
         </div>
+
         <div class="stage" id="stage">
-          <div class="record" id="record" aria-hidden="true"><div class="record-label"><i></i></div></div>
+          <div class="turntable" id="record" aria-hidden="true">
+            <div class="record"><div class="record-label"><i></i></div></div>
+            <div class="tonearm"></div>
+          </div>
           <div class="stage-artwork" id="stage-artwork" hidden></div>
+
           <div class="stage-player">
-            <span class="stage-caption" id="stage-caption">Listen closely</span>
+            <div class="stage-meta-row">
+              <span class="stage-caption" id="stage-caption">Listen closely</span>
+              <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
             <div class="player">
               <button id="play" class="play" aria-label="Play clip">▶</button>
               <div class="play-info">
@@ -95,70 +108,73 @@
             </div>
           </div>
         </div>
-        <div class="attempts" id="attempts" aria-label="Six attempts"></div>
-        <div class="attempt-labels"><span id="attempt-label">Attempt 1 of 6</span></div>
-        <div id="guess-area">
+
+        <div class="attempt-track">
+          <div class="attempts" id="attempts" aria-label="Six attempts"></div>
+          <div class="attempt-labels">
+            <span id="attempt-label">Attempt 1 of 6</span>
+            <span class="attempt-scale">1% · 2% · 4% · 7% · 12% · 20%</span>
+          </div>
+        </div>
+
+        <div id="guess-area" class="guess-area">
           <label for="search" class="guess-label">Your guess</label>
           <div class="search-wrap">
             <span class="search-icon" aria-hidden="true"></span>
-            <input id="search" type="search" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Search song, artist or movie">
+            <input id="search" type="search" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Search song, artist or movie…">
             <div id="results" class="results" role="group" aria-label="Matching songs" hidden></div>
           </div>
           <div id="selected" class="selected" hidden></div>
           <div class="guess-actions">
-            <button id="skip" class="outline skip">Skip</button>
+            <button id="skip" class="outline skip">Skip (+more)</button>
             <button id="submit" class="primary" disabled>Guess song</button>
           </div>
         </div>
+
         <div id="answer" class="answer" hidden>
           <p id="answer-status"></p>
           <div class="answer-track">
             <div><h3 id="answer-title"></h3><p id="answer-meta"></p><p id="answer-year"></p></div>
           </div>
-          <div class="answer-links"><a id="answer-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Listen on Audius</a><a id="year-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Verify release year</a></div>
+          <div class="answer-links">
+            <a id="answer-link" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Listen</a>
+            <a id="year-source" class="source-link" target="_blank" rel="noopener noreferrer" hidden>Verify release year</a>
+          </div>
           <button id="next" class="primary">Next track</button>
         </div>
+
         <p id="feedback" role="status" class="feedback"></p>
         <button type="button" id="skip-unavailable" class="outline" hidden>Choose another track</button>
-      </section>
-    </div>
-    <footer>
-      <span id="library-label" class="library-label">Connecting to live music…</span>
-      <details class="library-note">
-        <summary id="library-heading">About the library</summary>
-        <p id="library-description">Songs are matched to independently verified release metadata before they enter the game. Bollywood contains film music; Hollywood includes English hits and film music.</p>
-        <a id="provider-link" class="source-link" href="https://audius.co" target="_blank" rel="noopener noreferrer">Powered by Audius</a>
-      </details>
-    </footer>
+      </div>
+    </section>
   </main>
+
   <dialog id="help-dialog">
     <button class="close" type="button" aria-label="Close">×</button>
     <h2>How to play</h2>
     <ol>
-      <li>Choose a collection and release years.</li>
-      <li>Listen to a short snippet of the mystery song.</li>
-      <li>Search by song, movie or artist. Small typos are fine. Select your guess.</li>
-      <li>Each incorrect guess or skip unlocks more audio.</li>
-      <li>Guess early for more points and keep your streak alive.</li>
+      <li>Choose Bollywood or Hollywood and pick any release era.</li>
+      <li>Press Play to hear a short snippet of the mystery song.</li>
+      <li>Search by song, movie or artist (small typos are fine) and lock in your guess.</li>
+      <li>Each wrong guess or skip unlocks a longer snippet. Guess early for up to 100 points.</li>
+      <li>When a round ends, the song's main hook plays right away so you can hear the track.</li>
     </ol>
   </dialog>
-  <dialog id="import-dialog">
-    <button class="close" type="button" aria-label="Close">×</button>
-    <h2>Add your music</h2>
-    <p>Import a full recording you have permission to use. Only songs with independently verified original release years are eligible.</p>
-    <form id="import-form">
-      <label>Audio file<input type="file" name="audio" accept="audio/*" required></label>
-      <label>Song title<input name="title" required maxlength="120"></label>
-      <label>Movie / album<input name="movie" maxlength="120"></label>
-      <label>Artists (comma-separated)<input name="artists" required maxlength="200"></label>
-      <div class="year-fields">
-        <label>Category<select name="category"><option>Bollywood</option><option>Hollywood</option></select></label>
-        <label>Original release year<input name="year" type="number" min="1900" max="2100" value="2015" required></label>
+
+  <div id="fx-layer" class="fx-layer" aria-hidden="true">
+    <div id="fx-backdrop" class="fx-backdrop"></div>
+    <canvas id="fx-canvas" class="fx-canvas"></canvas>
+    <div class="fx-rings"><span></span><span></span><span></span></div>
+    <div class="fx-scratches"><i></i><i></i><i></i><i></i></div>
+    <div id="fx-banner" class="fx-banner" hidden>
+      <div id="fx-art" class="fx-art"></div>
+      <div class="fx-copy">
+        <span id="fx-eyebrow" class="fx-eyebrow"></span>
+        <strong id="fx-title" class="fx-title"></strong>
+        <span id="fx-sub" class="fx-sub"></span>
       </div>
-      <button class="primary" type="submit">Add track</button>
-      <p id="import-status" role="status"></p>
-    </form>
-  </dialog>
+    </div>
+  </div>
   <script type="module" src="app.mjs"></script>
 </body>
 </html>

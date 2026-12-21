@@ -33,13 +33,21 @@ test('Audius mapping keeps upload year separate from verified release dates and 
     artists: [{ name: 'Artist One' }, { name: 'Artist Two' }], user: { name: 'Uploader' },
     cover_original_artist: 'Original Singer', cover_original_song_title: 'Original Title',
     album_backlink: { playlist_name: 'Movie Soundtrack' }, permalink: '/uploader/cover',
-    artwork: { '150x150': 'https://example.com/cover.jpg' },
+    artwork: {
+      '150x150': 'https://node1.example.com/content/abc/150x150.jpg',
+      '480x480': 'https://node1.example.com/content/abc/480x480.jpg',
+      mirrors: ['https://node2.example.com', 'https://node3.example.com'],
+    },
   };
   const track = toAudiusTrack(record, 'Bollywood');
   assert.equal(track.providerYear, 2015);
   assert.equal(track.year, undefined);
   assert.equal(track.duration, 240);
-  assert.equal(track.artwork, 'https://example.com/cover.jpg');
+  assert.equal(track.artwork, 'https://node1.example.com/content/abc/480x480.jpg');
+  assert.deepEqual(track.artworkMirrors, [
+    'https://node2.example.com/content/abc/480x480.jpg',
+    'https://node3.example.com/content/abc/480x480.jpg',
+  ]);
   assert.deepEqual(track.artists, ['Artist One', 'Artist Two']);
   assert.ok(track.streamUrl.includes('/tracks/test123/stream'));
   for (const query of ['Artist Two', 'Original Singer', 'Original Title', 'Movie Soundtrack']) {
@@ -124,4 +132,65 @@ test('the saved playable catalog is fully source-backed and obeys every year fil
     assert.ok(era.every(track => track.year >= 2010 && track.year <= 2020));
   }
   assert.ok(validated.some(track => track.title === 'Kabhi Jo Baadal Barse' && track.year === 2013));
+});
+
+test('iTunes preview mapping builds high-res artwork, deduplicates by earliest year and caps preview clip length', async () => {
+  const { toItunesTrack, deduplicateItunesTracks } = await import('./itunes.mjs');
+  const { playableClipSeconds } = await import('./game.mjs');
+  const older = toItunesTrack({
+    trackId: 1001,
+    trackName: 'Tum Hi Ho',
+    artistName: 'Arijit Singh & Mithoon',
+    collectionName: 'Aashiqui 2 (Original Motion Picture Soundtrack)',
+    releaseDate: '2013-04-01T00:00:00Z',
+    trackTimeMillis: 262000,
+    previewUrl: 'https://audio-ssl.itunes.apple.com/example.m4a',
+    artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/100x100bb.jpg',
+    trackViewUrl: 'https://music.apple.com/in/song/1001',
+  }, 'Bollywood');
+  const reissue = toItunesTrack({
+    trackId: 1002,
+    trackName: 'Tum Hi Ho',
+    artistName: 'Arijit Singh',
+    collectionName: 'Aashiqui 2 (Original Motion Picture Soundtrack)',
+    releaseDate: '2018-01-01T00:00:00Z',
+    trackTimeMillis: 262000,
+    previewUrl: 'https://audio-ssl.itunes.apple.com/example2.m4a',
+    artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/100x100bb.jpg',
+  }, 'Bollywood');
+  assert.equal(older.year, 2013);
+  assert.equal(older.movie, 'Aashiqui 2');
+  assert.equal(older.artwork, 'https://is1-ssl.mzstatic.com/image/thumb/400x400bb.jpg');
+  assert.deepEqual(older.artworkMirrors, ['https://is1-ssl.mzstatic.com/image/thumb/100x100bb.jpg']);
+  assert.equal(playableClipSeconds(older, 0), 2.62);
+  assert.equal(playableClipSeconds(older, 5), 30);
+  const deduped = deduplicateItunesTracks([reissue, older]);
+  assert.equal(deduped.length, 1);
+  assert.equal(deduped[0].year, 2013);
+});
+
+test('the saved Apple Music preview catalog has 100+ songs per era with artwork and preview URLs', async () => {
+  const { itunesLibrary } = await import('./itunes-library.mjs');
+  const eras = [[1990, 1999], [2000, 2009], [2010, 2020], [2021, 2026]];
+  for (const category of ['Bollywood', 'Hollywood']) {
+    for (const [from, to] of eras) {
+      const pool = eligibleTracks(itunesLibrary, category, from, to);
+      assert.ok(pool.length >= 100, `${category} ${from}-${to} has ${pool.length}`);
+      assert.ok(pool.every(track => track.artwork.startsWith('https://') && track.streamUrl.startsWith('https://')));
+    }
+  }
+});
+
+test('mixed catalog merges Audius and Apple Music, preferring full-length Audius and borrowing missing artwork', async () => {
+  const { mergeCatalogTracks, loadMixedCatalog } = await import('./library.mjs');
+  const audiusTrack = { id: 'audius-1', title: 'Tum Hi Ho', artists: ['Arijit Singh'], category: 'Bollywood', source: 'audius', year: 2013, yearSource: 'https://music.apple.com/in/song/1', artwork: '' };
+  const itunesTrack = { id: 'itunes-1', title: 'Tum Hi Ho', artists: ['Arijit Singh'], category: 'Bollywood', source: 'itunes', year: 2013, yearSource: 'https://music.apple.com/in/song/1', artwork: 'https://is1-ssl.mzstatic.com/art.jpg', artworkMirrors: [] };
+  const extraItunes = { id: 'itunes-2', title: 'Channa Mereya', artists: ['Arijit Singh'], category: 'Bollywood', source: 'itunes', year: 2016, yearSource: 'https://music.apple.com/in/song/2', artwork: 'https://is1-ssl.mzstatic.com/art2.jpg' };
+  const merged = mergeCatalogTracks([audiusTrack], [itunesTrack, extraItunes]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].source, 'audius');
+  assert.equal(merged[0].artwork, 'https://is1-ssl.mzstatic.com/art.jpg');
+  const liveBollywood = await loadMixedCatalog('Bollywood');
+  assert.ok(liveBollywood.length > 2000);
+  assert.ok(liveBollywood.some(t => t.source === 'audius') && liveBollywood.some(t => t.source === 'itunes'));
 });

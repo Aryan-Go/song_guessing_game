@@ -68,11 +68,18 @@ async function streamClip(track, attempt, request, onEnd, onError, onProgress) {
   if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
     throw new Error('The stream did not report a full duration');
   }
-  if (track.verifiedDuration && Math.abs(audio.duration - track.verifiedDuration) > 4) {
-    throw new Error('The live recording duration does not match the verified release');
+  let seconds;
+  if (track.isPreview) {
+    const fullDuration = Number.isFinite(track.duration) && track.duration > 0 ? track.duration : audio.duration;
+    track.previewDuration = audio.duration;
+    seconds = Math.min(clipSeconds(fullDuration, attempt), audio.duration);
+  } else {
+    if (track.verifiedDuration && Math.abs(audio.duration - track.verifiedDuration) > 4) {
+      throw new Error('The live recording duration does not match the verified release');
+    }
+    seconds = clipSeconds(audio.duration, attempt);
+    track.duration = audio.duration;
   }
-  const seconds = clipSeconds(audio.duration, attempt);
-  track.duration = audio.duration;
   const finish = () => {
     if (request !== playbackRequest) return;
     clearInterval(clipTimer);
@@ -125,6 +132,88 @@ export async function playClip(track, attempt, onEnd, onError, onProgress = () =
     if (request === playbackRequest) onProgress(Math.min(context.currentTime - startedAt, seconds), seconds);
   }, 15);
   return seconds;
+}
+
+export function revealHookWindow(duration, isPreview = false) {
+  if (!Number.isFinite(duration) || duration <= 0) return { start: 0, length: 0 };
+  if (isPreview || duration <= 35) return { start: 0, length: duration };
+  const length = Math.min(25, duration);
+  const start = Math.round(Math.min(duration * 0.28, Math.max(0, duration - length)) * 10) / 10;
+  return { start, length };
+}
+
+export async function playRevealHook(track, onEnd, onError, onProgress = () => {}) {
+  stopAudio();
+  const request = playbackRequest;
+  if (track.streamUrl) {
+    const audio = new Audio(track.streamUrl);
+    media = audio;
+    audio.preload = 'metadata';
+    let loadTimeout;
+    try {
+      await Promise.race([audio.play(), new Promise((_, reject) => {
+        loadTimeout = setTimeout(() => reject(new Error('Audio stream timed out')), 20000);
+      })]);
+    } finally {
+      clearTimeout(loadTimeout);
+    }
+    if (request !== playbackRequest) return;
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
+      throw new Error('The stream did not report a full duration');
+    }
+    const { start, length } = revealHookWindow(audio.duration, Boolean(track.isPreview));
+    if (start > 0) {
+      try { audio.currentTime = start; } catch { /* Start from 0 if unseekable. */ }
+    }
+    const endAt = start + length;
+    const finish = () => {
+      if (request !== playbackRequest) return;
+      clearInterval(clipTimer);
+      audio.pause();
+      onProgress(Math.min(Math.max(0, audio.currentTime - start), length), length);
+      onEnd();
+    };
+    audio.onended = finish;
+    audio.onerror = () => {
+      if (request === playbackRequest) onError(new Error('Music stream interrupted'));
+    };
+    onProgress(0, length);
+    clipTimer = setInterval(() => {
+      if (request !== playbackRequest) return;
+      const elapsed = Math.max(0, audio.currentTime - start);
+      if (audio.currentTime >= endAt) finish();
+      else onProgress(elapsed, length);
+    }, 15);
+    return length;
+  }
+  context ??= new AudioContext();
+  await context.resume();
+  if (activeTrack !== track.id) {
+    const buffer = track.demo ? makeDemo(track, context) : await context.decodeAudioData(await track.file.arrayBuffer());
+    if (request !== playbackRequest) return;
+    activeTrack = track.id;
+    activeBuffer = buffer;
+  }
+  if (request !== playbackRequest) return;
+  const { start, length } = revealHookWindow(activeBuffer.duration, false);
+  source = context.createBufferSource();
+  source.buffer = activeBuffer;
+  source.connect(context.destination);
+  const startedAt = context.currentTime;
+  source.onended = () => {
+    if (request !== playbackRequest) return;
+    clearInterval(clipTimer);
+    source?.disconnect();
+    source = null;
+    onProgress(length, length);
+    onEnd();
+  };
+  source.start(0, start, length);
+  onProgress(0, length);
+  clipTimer = setInterval(() => {
+    if (request === playbackRequest) onProgress(Math.min(context.currentTime - startedAt, length), length);
+  }, 15);
+  return length;
 }
 
 export async function getAudioDuration(file) {

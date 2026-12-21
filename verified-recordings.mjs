@@ -1,4 +1,4 @@
-// Independently verified release metadata, refreshed by scripts/verify-catalog.mjs.
+// Independently verified soundtrack metadata, refreshed by scripts/verify-catalog.mjs.
 export const verifiedRecordings = [
   {
     "id": "apple-1071074558",
@@ -63,6 +63,52 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-1073359663",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1073359663",
+    "category": "Bollywood",
+    "title": "Chahun Main Ya Naa",
+    "artists": [
+      "Palak Muchhal",
+      "Arijit Singh"
+    ],
+    "year": 2013,
+    "duration": 304.9,
+    "movie": "Aashiqui 2",
+    "isrcs": []
+  },
+  {
+    "id": "apple-673576188",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/673576188",
+    "category": "Bollywood",
+    "title": "Chand Sifarish",
+    "artists": [
+      "Kailash Kher",
+      "Shaan"
+    ],
+    "year": 2006,
+    "duration": 275.931,
+    "movie": "Fanaa",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1420435175",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1420435175",
+    "category": "Bollywood",
+    "title": "Dilbar",
+    "artists": [
+      "Neha Kakkar",
+      "Dhvani Bhanusali",
+      "Ikka"
+    ],
+    "year": 2018,
+    "duration": 184.433,
+    "movie": "Satyameva Jayate",
+    "isrcs": []
+  },
+  {
     "id": "apple-1117017647",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/in/song/1117017647",
@@ -77,6 +123,22 @@ export const verifiedRecordings = [
     "year": 2012,
     "duration": 260.139,
     "movie": "Shanghai",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1796225371",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1796225371",
+    "category": "Bollywood",
+    "title": "Happy Birthday",
+    "artists": [
+      "Diljit Dosanjh",
+      "Jatinder Shah",
+      "Balvir Boparai"
+    ],
+    "year": 2014,
+    "duration": 162.312,
+    "movie": "Disco Singh",
     "isrcs": []
   },
   {
@@ -216,6 +278,21 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-1633192207",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1633192207",
+    "category": "Bollywood",
+    "title": "Parinda",
+    "artists": [
+      "Sukhwinder Singh",
+      "Abhishek Nailwal"
+    ],
+    "year": 2022,
+    "duration": 297.304,
+    "movie": "Shamshera",
+    "isrcs": []
+  },
+  {
     "id": "apple-1694264330",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/in/song/1694264330",
@@ -296,6 +373,34 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-1681552576",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1681552576",
+    "category": "Bollywood",
+    "title": "Soniye Je",
+    "artists": [
+      "Vishal Mishra"
+    ],
+    "year": 2023,
+    "duration": 160.485,
+    "movie": "Gumraah",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1677091574",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1677091574",
+    "category": "Bollywood",
+    "title": "Soniye Je",
+    "artists": [
+      "Vishal Mishra"
+    ],
+    "year": 2023,
+    "duration": 160.485,
+    "movie": "Gumraah",
+    "isrcs": []
+  },
+  {
     "id": "apple-1073359673",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/in/song/1073359673",
@@ -321,6 +426,21 @@ export const verifiedRecordings = [
     "year": 2018,
     "duration": 264.806,
     "movie": "Sonu Ke Titu Ki Sweety",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1121694026",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/in/song/1121694026",
+    "category": "Bollywood",
+    "title": "Teri Meri (Reprise)",
+    "artists": [
+      "Rahat Fateh Ali Khan",
+      "Shreya Ghoshal"
+    ],
+    "year": 2011,
+    "duration": 215.04,
+    "movie": "Bodyguard",
     "isrcs": []
   },
   {
@@ -366,6 +486,20 @@ export const verifiedRecordings = [
     "year": 2004,
     "duration": 446.987,
     "movie": "Swades",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1631592676",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1631592676",
+    "category": "Hollywood",
+    "title": "(I Like) The Way You Love Me",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 2010,
+    "duration": 273.8,
+    "movie": "",
     "isrcs": []
   },
   {
@@ -439,6 +573,174 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-322847191",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847191",
+    "category": "Hollywood",
+    "title": "Black or White",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 256.018,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-159294814",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/159294814",
+    "category": "Hollywood",
+    "title": "Black or White",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 256.562,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1499378607",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1499378607",
+    "category": "Hollywood",
+    "title": "Blinding Lights",
+    "artists": [
+      "The Weeknd"
+    ],
+    "year": 2019,
+    "duration": 200.046,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1499386265",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1499386265",
+    "category": "Hollywood",
+    "title": "Blinding Lights",
+    "artists": [
+      "The Weeknd"
+    ],
+    "year": 2019,
+    "duration": 200.046,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-215739439",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/215739439",
+    "category": "Hollywood",
+    "title": "Butterflies",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 2001,
+    "duration": 280.547,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716602065",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716602065",
+    "category": "Hollywood",
+    "title": "California Gurls (feat. Snoop Dogg)",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 234.653,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716192621",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716192621",
+    "category": "Hollywood",
+    "title": "California Gurls (feat. Snoop Dogg)",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 234.653,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716084621",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716084621",
+    "category": "Hollywood",
+    "title": "California Gurls (feat. Snoop Dogg)",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 234.653,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716153678",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716153678",
+    "category": "Hollywood",
+    "title": "California Gurls (feat. Snoop Dogg)",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 234.653,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716084168",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716084168",
+    "category": "Hollywood",
+    "title": "California Gurls (feat. Snoop Dogg)",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 234.653,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1363310482",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1363310482",
+    "category": "Hollywood",
+    "title": "Call Out My Name",
+    "artists": [
+      "The Weeknd"
+    ],
+    "year": 2018,
+    "duration": 228.382,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1363308560",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1363308560",
+    "category": "Hollywood",
+    "title": "Call Out My Name",
+    "artists": [
+      "The Weeknd"
+    ],
+    "year": 2018,
+    "duration": 228.382,
+    "movie": "",
+    "isrcs": []
+  },
+  {
     "id": "apple-1468058171",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/us/song/1468058171",
@@ -449,6 +751,34 @@ export const verifiedRecordings = [
     ],
     "year": 2019,
     "duration": 178.426,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-322847216",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847216",
+    "category": "Hollywood",
+    "title": "Dangerous",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 419.092,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-159295746",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/159295746",
+    "category": "Hollywood",
+    "title": "Dangerous",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 419.909,
     "movie": "",
     "isrcs": []
   },
@@ -494,6 +824,90 @@ export const verifiedRecordings = [
     ],
     "year": 2024,
     "duration": 251.668,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1889992113",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1889992113",
+    "category": "Hollywood",
+    "title": "drop dead",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 224.999,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6779097526",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6779097526",
+    "category": "Hollywood",
+    "title": "drop dead",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 224.999,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-336644234",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/336644234",
+    "category": "Hollywood",
+    "title": "Earth Song",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1995,
+    "duration": 406.211,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-310505593",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/310505593",
+    "category": "Hollywood",
+    "title": "Earth Song",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1995,
+    "duration": 405.934,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1590036021",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1590036021",
+    "category": "Hollywood",
+    "title": "Easy On Me",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2021,
+    "duration": 224.695,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1566916283",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1566916283",
+    "category": "Hollywood",
+    "title": "Electric",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2021,
+    "duration": 193.543,
     "movie": "",
     "isrcs": []
   },
@@ -554,6 +968,104 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-322847195",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847195",
+    "category": "Hollywood",
+    "title": "Give In to Me",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 329.539,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-322847215",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847215",
+    "category": "Hollywood",
+    "title": "Gone Too Soon",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 202.354,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-322847189",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847189",
+    "category": "Hollywood",
+    "title": "Heal the World",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 384.461,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-159295278",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/159295278",
+    "category": "Hollywood",
+    "title": "Heal the World",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 385.713,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1544494392",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1544494392",
+    "category": "Hollywood",
+    "title": "Hello",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2015,
+    "duration": 295.502,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1889992116",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1889992116",
+    "category": "Hollywood",
+    "title": "honeybee",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 223.013,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6779097536",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6779097536",
+    "category": "Hollywood",
+    "title": "honeybee",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 223.013,
+    "movie": "",
+    "isrcs": []
+  },
+  {
     "id": "apple-1749608600",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/us/song/1749608600",
@@ -610,6 +1122,90 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-322847185",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847185",
+    "category": "Hollywood",
+    "title": "In the Closet",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 392.177,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-322847119",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847119",
+    "category": "Hollywood",
+    "title": "Jam",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 339.515,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1545382976",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1545382976",
+    "category": "Hollywood",
+    "title": "Make You Feel My Love",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2008,
+    "duration": 212.04,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1545376278",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1545376278",
+    "category": "Hollywood",
+    "title": "Make You Feel My Love",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2008,
+    "duration": 212.04,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1440808457",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1440808457",
+    "category": "Hollywood",
+    "title": "Man Down",
+    "artists": [
+      "Rihanna"
+    ],
+    "year": 2010,
+    "duration": 267.173,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6836706991",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6836706991",
+    "category": "Hollywood",
+    "title": "Man Down",
+    "artists": [
+      "Rihanna"
+    ],
+    "year": 2010,
+    "duration": 267.013,
+    "movie": "",
+    "isrcs": []
+  },
+  {
     "id": "apple-1481507900",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/us/song/1481507900",
@@ -634,6 +1230,62 @@ export const verifiedRecordings = [
     ],
     "year": 1997,
     "duration": 280.133,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1522812093",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1522812093",
+    "category": "Hollywood",
+    "title": "Not the End of the World",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2020,
+    "duration": 178.642,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1522814636",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1522814636",
+    "category": "Hollywood",
+    "title": "Not the End of the World",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2020,
+    "duration": 178.642,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1440858494",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1440858494",
+    "category": "Hollywood",
+    "title": "Often",
+    "artists": [
+      "The Weeknd"
+    ],
+    "year": 2014,
+    "duration": 249.109,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1544491995",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1544491995",
+    "category": "Hollywood",
+    "title": "One and Only",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2011,
+    "duration": 348.227,
     "movie": "",
     "isrcs": []
   },
@@ -666,6 +1318,62 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-1889992121",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1889992121",
+    "category": "Hollywood",
+    "title": "purple",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 240.116,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6779097542",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6779097542",
+    "category": "Hollywood",
+    "title": "purple",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 240.116,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1544491233",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1544491233",
+    "category": "Hollywood",
+    "title": "Rolling in the Deep",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2010,
+    "duration": 228.093,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1544494394",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1544494394",
+    "category": "Hollywood",
+    "title": "Send My Love (To Your New Lover)",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2015,
+    "duration": 223.079,
+    "movie": "",
+    "isrcs": []
+  },
+  {
     "id": "apple-1440936016",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/us/song/1440936016",
@@ -676,6 +1384,34 @@ export const verifiedRecordings = [
     ],
     "year": 2014,
     "duration": 219.209,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-566322365",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/566322365",
+    "category": "Hollywood",
+    "title": "Skyfall",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2012,
+    "duration": 286.082,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1544491998",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1544491998",
+    "category": "Hollywood",
+    "title": "Someone Like You",
+    "artists": [
+      "Adele"
+    ],
+    "year": 2011,
+    "duration": 285.24,
     "movie": "",
     "isrcs": []
   },
@@ -691,6 +1427,48 @@ export const verifiedRecordings = [
     ],
     "year": 2017,
     "duration": 247.165,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-1889992115",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1889992115",
+    "category": "Hollywood",
+    "title": "stupid song",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 209.68,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6779097534",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6779097534",
+    "category": "Hollywood",
+    "title": "stupid song",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 209.68,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6801305319",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6801305319",
+    "category": "Hollywood",
+    "title": "stupid song",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 208.944,
     "movie": "",
     "isrcs": []
   },
@@ -719,6 +1497,34 @@ export const verifiedRecordings = [
     ],
     "year": 2010,
     "duration": 217.867,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6779097756",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6779097756",
+    "category": "Hollywood",
+    "title": "the cure",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 297.128,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6771598356",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6771598356",
+    "category": "Hollywood",
+    "title": "the cure",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 297.128,
     "movie": "",
     "isrcs": []
   },
@@ -765,6 +1571,132 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
+    "id": "apple-1440858784",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/1440858784",
+    "category": "Hollywood",
+    "title": "The Monster (feat. Rihanna)",
+    "artists": [
+      "Eminem"
+    ],
+    "year": 2013,
+    "duration": 250.188,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716192666",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716192666",
+    "category": "Hollywood",
+    "title": "The One That Got Away",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 227.333,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716084847",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716084847",
+    "category": "Hollywood",
+    "title": "The One That Got Away",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 227.333,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716153963",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716153963",
+    "category": "Hollywood",
+    "title": "The One That Got Away",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 227.333,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-716602123",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/716602123",
+    "category": "Hollywood",
+    "title": "The One That Got Away",
+    "artists": [
+      "Katy Perry"
+    ],
+    "year": 2010,
+    "duration": 227.333,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-310505569",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/310505569",
+    "category": "Hollywood",
+    "title": "They Don't Care About Us",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1995,
+    "duration": 284.31,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-655264197",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/655264197",
+    "category": "Hollywood",
+    "title": "They Don't Care About Us",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1995,
+    "duration": 284.31,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-336644173",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/336644173",
+    "category": "Hollywood",
+    "title": "They Don't Care About Us",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1996,
+    "duration": 284.536,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-6779097540",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/6779097540",
+    "category": "Hollywood",
+    "title": "u + me = <3",
+    "artists": [
+      "Olivia Rodrigo"
+    ],
+    "year": 2026,
+    "duration": 247.687,
+    "movie": "",
+    "isrcs": []
+  },
+  {
     "id": "apple-1122778616",
     "source": "apple",
     "sourceUrl": "https://music.apple.com/us/song/1122778616",
@@ -793,18 +1725,60 @@ export const verifiedRecordings = [
     "isrcs": []
   },
   {
-    "id": "apple-566322365",
+    "id": "apple-715891624",
     "source": "apple",
-    "sourceUrl": "https://music.apple.com/us/song/566322365",
+    "sourceUrl": "https://music.apple.com/us/song/715891624",
     "category": "Hollywood",
-    "title": "Skyfall",
+    "title": "Waking Up In Vegas",
     "artists": [
-      "Adele"
+      "Katy Perry"
     ],
-    "year": 2012,
-    "duration": 286.082,
-    "movie": "Skyfall",
-    "isrcs": [],
-    "filmSource": "https://sony.mediaroom.com/2012-10-04-Adeles-Skyfall-Official-Theme-Song-To-Latest-James-Bond-007-Feature-SKYFALL-Globally-Available-On-iTunes-Now"
+    "year": 2008,
+    "duration": 199.187,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-322847192",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847192",
+    "category": "Hollywood",
+    "title": "Who Is It",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 1991,
+    "duration": 395.285,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-322847207",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/322847207",
+    "category": "Hollywood",
+    "title": "Will You Be There",
+    "artists": [
+      "Michael Jackson",
+      "The Cleveland Orchestra"
+    ],
+    "year": 1991,
+    "duration": 459.285,
+    "movie": "",
+    "isrcs": []
+  },
+  {
+    "id": "apple-215739235",
+    "source": "apple",
+    "sourceUrl": "https://music.apple.com/us/song/215739235",
+    "category": "Hollywood",
+    "title": "You Rock My World",
+    "artists": [
+      "Michael Jackson"
+    ],
+    "year": 2001,
+    "duration": 338.947,
+    "movie": "",
+    "isrcs": []
   }
 ];

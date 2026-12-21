@@ -6,7 +6,7 @@ export function eligibleTracks(tracks, category, from, to) {
   if (!CATEGORIES.includes(category) || !Number.isInteger(from) || !Number.isInteger(to) || from > to) return [];
   return tracks.filter(track => track.category === category && Number.isInteger(track.year)
     && track.year >= from && track.year <= to
-    && (!['audius', 'imported'].includes(track.source) || Boolean(track.yearSource)));
+    && (!['audius', 'itunes', 'imported'].includes(track.source) || Boolean(track.yearSource)));
 }
 
 export function normalize(value) {
@@ -80,6 +80,11 @@ export function searchTracks(tracks, query) {
 
 export function clipSeconds(duration, attempt) {
   return duration * CLIP_PERCENTAGES[attempt] / 100;
+}
+
+export function playableClipSeconds(track, attempt) {
+  const target = clipSeconds(track.duration, attempt);
+  return track.isPreview ? Math.min(target, track.previewDuration || 30) : target;
 }
 
 export function shuffle(tracks) {

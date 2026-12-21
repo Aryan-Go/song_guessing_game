@@ -4,35 +4,73 @@ import { verifiedLibrary } from './verified-library.mjs';
 import { searchTracks } from './game.mjs';
 
 const API = 'https://api.audius.co/v1';
+const BOLLYWOOD_ARTISTS = [
+  'Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar', 'Kumar Sanu',
+  'Udit Narayan', 'Alka Yagnik', 'Lata Mangeshkar', 'Asha Bhosle', 'Sonu Nigam',
+  'Atif Aslam', 'KK', 'Shaan', 'Mohit Chauhan', 'Sunidhi Chauhan',
+  'Shankar Mahadevan', 'Pritam', 'Mithoon', 'Rahat Fateh Ali Khan', 'Jubin Nautiyal',
+  'Tulsi Kumar', 'Vishal Mishra', 'Armaan Malik', 'Darshan Raval', 'Neha Kakkar',
+  'Badshah', 'Diljit Dosanjh', 'B Praak', 'Sachin-Jigar', 'Vishal-Shekhar',
+  'Amit Trivedi', 'Salim-Sulaiman', 'Ankit Tiwari', 'Palak Muchhal', 'Neeti Mohan',
+  'Jonita Gandhi', 'Sachet Tandon', 'Parampara Tandon', 'Tanishk Bagchi', 'Jasleen Royal',
+  'Chinmayi Sripada', 'Saad Lamjarred', 'Shilpa Rao', 'Rekha Bhardwaj', 'Kailash Kher',
+  'Sukhwinder Singh', 'Hariharan', 'S P Balasubrahmanyam', 'Kavita Krishnamurthy', 'Abhijeet',
+];
+
+const HOLLYWOOD_ARTISTS = [
+  'Hans Zimmer', 'John Williams', 'Celine Dion', 'Céline Dion', 'Adele',
+  'Lady Gaga', 'Bradley Cooper', 'Wiz Khalifa', 'Charlie Puth', 'Eminem',
+  'Idina Menzel', 'Survivor', 'Christina Perri', 'Whitney Houston', 'Elton John',
+  'Queen', 'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson',
+  'Coldplay', 'The Weeknd', 'Backstreet Boys', 'Mariah Carey', 'Rihanna',
+  'Beyonce', 'Beyoncé', 'Katy Perry', 'Billie Eilish', 'Dua Lipa',
+  'Ariana Grande', 'Maroon 5', 'Imagine Dragons', 'Post Malone', 'Harry Styles',
+  'Olivia Rodrigo', 'SZA', 'Sabrina Carpenter', 'Miley Cyrus', 'Lana Del Rey',
+  'Sia', 'Sam Smith', 'Lewis Capaldi', 'Shawn Mendes', 'Hozier',
+  'Shakira', 'Avicii', 'Calvin Harris', 'OneRepublic', 'Linkin Park',
+  'Nirvana', 'Oasis', 'Green Day', 'Radiohead', 'Arctic Monkeys',
+  'Red Hot Chili Peppers', 'Bon Jovi', 'Bryan Adams', 'Phil Collins', 'Madonna',
+  'Britney Spears', 'Justin Timberlake', 'Usher', 'Akon', 'Kanye West',
+  'Drake', 'Justin Bieber', 'Doja Cat', 'One Direction', 'Ellie Goulding',
+];
+
 const COLLECTIONS = {
-  Bollywood: ['bollywood', 'hindi', 'indian music', 'Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar'],
-  Hollywood: ['hollywood soundtrack', 'film score', 'movie soundtrack', 'Hans Zimmer', 'John Williams',
+  Bollywood: [
+    'bollywood', 'hindi', '90s bollywood', '2000s bollywood', 'hindi movie song',
+    'Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar', 'Kumar Sanu',
+    'Alka Yagnik', 'Lata Mangeshkar', 'Asha Bhosle', 'Atif Aslam', 'KK',
+    'Shaan', 'Mohit Chauhan', 'Sunidhi Chauhan', 'Pritam', 'Mithoon',
+    'Rahat Fateh Ali Khan', 'Jubin Nautiyal', 'Vishal Mishra', 'Armaan Malik', 'Darshan Raval',
+    'Neha Kakkar', 'Diljit Dosanjh', 'B Praak', 'Ankit Tiwari', 'Shilpa Rao',
+    'Sukhwinder Singh', 'Kailash Kher', 'Amit Trivedi', 'Shankar Mahadevan', 'Udit Narayan',
+    'Sonu Nigam',
+  ],
+  Hollywood: [
+    'hollywood soundtrack', 'film score', 'movie soundtrack', '90s pop', '2000s pop',
+    'Hans Zimmer', 'John Williams', 'Celine Dion', 'Adele', 'Lady Gaga',
+    'Whitney Houston', 'Eminem', 'Elton John', 'Queen', 'Taylor Swift',
+    'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd',
+    'Backstreet Boys', 'Mariah Carey', 'Rihanna', 'Beyonce', 'Katy Perry',
+    'Billie Eilish', 'Dua Lipa', 'Ariana Grande', 'Maroon 5', 'Imagine Dragons',
+    'Post Malone', 'Harry Styles', 'Olivia Rodrigo', 'SZA', 'Sabrina Carpenter',
+    'Miley Cyrus', 'Lana Del Rey', 'Sia', 'Sam Smith', 'Shawn Mendes',
+    'Shakira', 'Avicii', 'OneRepublic', 'Green Day', 'Nirvana',
+    'Oasis', 'Bryan Adams', 'Madonna', 'Akon', 'Usher',
     'My Heart Will Go On', 'Skyfall', 'Shallow', 'See You Again', 'Lose Yourself',
     'Let It Go', 'Eye of the Tiger', 'A Thousand Years', 'I Will Always Love You',
-    'Adele', 'Celine Dion', 'Lady Gaga', 'Whitney Houston', 'Eminem', 'Elton John', 'Queen',
-    'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd'],
+  ],
 };
-const ARTIST_QUERIES = new Set(['Arijit Singh', 'A R Rahman', 'Shreya Ghoshal', 'Kishore Kumar', 'Hans Zimmer', 'John Williams',
-  'Adele', 'Celine Dion', 'Lady Gaga', 'Whitney Houston', 'Eminem', 'Elton John', 'Queen',
-  'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd']);
+
+// Uploaded recordings often include the performer in a filename or video title.
+const KNOWN_ARTISTS = [...new Set([...BOLLYWOOD_ARTISTS, ...HOLLYWOOD_ARTISTS])];
+const ARTIST_QUERIES = new Set(KNOWN_ARTISTS);
 
 function compactText(value) {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 }
 
-// Uploaded recordings often include the performer in a filename or video title.
-const KNOWN_ARTISTS = [...ARTIST_QUERIES, 'Celine Dion', 'Céline Dion', 'Adele', 'Lady Gaga', 'Bradley Cooper',
-  'Wiz Khalifa', 'Charlie Puth', 'Eminem', 'Idina Menzel', 'Survivor', 'Christina Perri', 'Whitney Houston', 'Atif Aslam', 'Alka Yagnik', 'Jasleen Royal',
-  'Jubin Nautiyal', 'Tulsi Kumar', 'Chinmayi Sripada', 'Sonu Nigam', 'Lata Mangeshkar',
-  'Shankar Mahadevan', 'Mohit Chauhan', 'Sunidhi Chauhan', 'Mithoon', 'Pritam',
-  'Vishal Mishra', 'Tanishk Bagchi', 'Saad Lamjarred', 'Asha Bhosle', 'Udit Narayan'];
-
-const HOLLYWOOD_ARTISTS = ['Hans Zimmer', 'John Williams', 'Celine Dion', 'Céline Dion', 'Adele', 'Lady Gaga', 'Bradley Cooper',
-  'Wiz Khalifa', 'Charlie Puth', 'Eminem', 'Idina Menzel', 'Survivor', 'Christina Perri', 'Whitney Houston', 'Elton John', 'Queen',
-  'Taylor Swift', 'Ed Sheeran', 'Bruno Mars', 'Michael Jackson', 'Coldplay', 'The Weeknd'];
-
 export function knownTrackArtists(track) {
-  const allowed = track.category === 'Hollywood' ? HOLLYWOOD_ARTISTS : KNOWN_ARTISTS.filter(artist => !HOLLYWOOD_ARTISTS.includes(artist));
+  const allowed = track.category === 'Hollywood' ? HOLLYWOOD_ARTISTS : BOLLYWOOD_ARTISTS;
   return track.artists.filter(artist => allowed.some(known => compactText(artist) === compactText(known)));
 }
 
@@ -91,10 +129,21 @@ export function cleanSongTitle(rawTitle, credits = []) {
   return cleaned;
 }
 
-function trackArtwork(record) {
-  const artwork = record.artwork?.['150x150'] || record.artwork?.['480x480'];
-  // The remote catalog supplies public HTTPS thumbnails.
-  return typeof artwork === 'string' && artwork.startsWith('https://') ? artwork : '';
+function trackArtworkUrls(record) {
+  const raw = record.artwork?.['480x480'] || record.artwork?.['150x150'];
+  if (typeof raw !== 'string') return [];
+  const primaryList = raw.split(',').map(url => url.trim()).filter(url => url.startsWith('https://'));
+  if (!primaryList.length) return [];
+  const urls = [...primaryList];
+  try {
+    const { pathname } = new URL(primaryList[0]);
+    for (const mirror of record.artwork?.mirrors ?? []) {
+      if (typeof mirror === 'string' && mirror.startsWith('https://')) {
+        urls.push(`${mirror.replace(/\/$/, '')}${pathname}`);
+      }
+    }
+  } catch { /* Keep validated primary URLs only. */ }
+  return [...new Set(urls)];
 }
 
 export function toAudiusTrack(record, category) {
@@ -114,10 +163,12 @@ export function toAudiusTrack(record, category) {
   const uploader = KNOWN_ARTISTS.find(artist => compactText(artist) === compactText(record.user?.name ?? '')) ?? record.user?.name;
   const credits = [...new Set((artists.length ? artists : titleCredits.length ? titleCredits : [uploader]).filter(Boolean))];
   if (!credits.length) return null;
+  const [artwork = '', ...artworkMirrors] = trackArtworkUrls(record);
   return {
     id: `audius-${record.id}`,
     title: cleanSongTitle(record.title, credits),
-    artwork: trackArtwork(record),
+    artwork,
+    artworkMirrors,
     movie: record.album_backlink?.playlist_name ?? '',
     artists: credits,
     category,
@@ -165,7 +216,10 @@ export function verifiedPool(candidates, references) {
   const unique = new Map();
   for (const candidate of candidates) {
     const track = verifyTrackYear(candidate, references);
-    if (track && !unique.has(track.recordingKey)) unique.set(track.recordingKey, track);
+    if (!track) continue;
+    const existing = unique.get(track.recordingKey);
+    // Prefer a verified upload that includes cover artwork over one without.
+    if (!existing || (!existing.artwork && track.artwork)) unique.set(track.recordingKey, track);
   }
   return [...unique.values()];
 }

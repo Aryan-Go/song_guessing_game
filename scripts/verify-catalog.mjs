@@ -27,6 +27,20 @@ async function saveCatalog() {
   await writeFile(catalogPath, `// Independently verified soundtrack metadata, refreshed by scripts/verify-catalog.mjs.\nexport const verifiedRecordings = ${JSON.stringify(data, null, 2)};\n`);
 }
 
+async function preferWorkingArtwork(track) {
+  const candidates = [track.artwork, ...(track.artworkMirrors ?? [])].filter(Boolean);
+  if (!candidates.length) return track;
+  for (const url of candidates) {
+    try {
+      const response = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        return { ...track, artwork: url, artworkMirrors: candidates.filter(mirror => mirror !== url) };
+      }
+    } catch { /* Try next mirror. */ }
+  }
+  return track;
+}
+
 const selectedCategories = process.argv[3] ? CATEGORIES.filter(category => category === process.argv[3]) : CATEGORIES;
 if (!selectedCategories.length) throw new Error('Choose Bollywood or Hollywood.');
 for (const category of selectedCategories) {
@@ -39,7 +53,7 @@ for (const category of selectedCategories) {
   for (const track of tracks) {
     for (const artist of knownTrackArtists(track)) artists.set(artist, (artists.get(artist) || 0) + 1);
   }
-  const rankedArtists = [...artists].sort((a, b) => b[1] - a[1]).map(([artist]) => artist).slice(0, 16);
+  const rankedArtists = [...artists].sort((a, b) => b[1] - a[1]).map(([artist]) => artist);
   console.log(`${category}: ${candidates.length} discovered; checking ${rankedArtists.length} credited artists.`);
   for (const artist of rankedArtists) {
     try {
@@ -58,9 +72,11 @@ for (const category of selectedCategories) {
     // Apple documents an approximate 20-call/minute limit for this API.
     await delay(3200);
   }
-  const verified = verifiedPool(candidates, [...references.values()]);
+  const existingCategory = library.filter(track => track.category === category);
+  const mergedVerified = verifiedPool([...candidates, ...existingCategory], [...references.values()]);
+  const verified = await Promise.all(mergedVerified.map(preferWorkingArtwork));
   library = [...library.filter(track => track.category !== category), ...verified];
-  libraryPages[category] = pages;
+  libraryPages[category] = Math.max(libraryPages[category] || 0, pages);
   await writeFile(libraryPath, `// Generated verified playable catalog. Audio is streamed through Audius.\nexport const verifiedLibrary = ${JSON.stringify(library, null, 2)};\nexport const verifiedLibraryPages = ${JSON.stringify(libraryPages)};\n`);
   console.log(`${category}: ${verified.length} distinct independently matched recordings.`);
 }

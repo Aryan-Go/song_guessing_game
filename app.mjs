@@ -1,17 +1,11 @@
 import { demoTracks } from './catalog.mjs';
-import { loadAudiusTracks } from './audius.mjs';
-import { verifyTrackYear } from './recording-years.mjs';
-import { verifiedRecordings } from './verified-recordings.mjs';
-import { verifiedLibraryPages } from './verified-library.mjs';
-import { CLIP_PERCENTAGES, POINTS, eligibleTracks, searchTracks, clipSeconds, shuffle } from './game.mjs';
-import { playClip, stopAudio, getAudioDuration } from './audio.mjs';
+import { loadMixedCatalog } from './library.mjs';
+import { CLIP_PERCENTAGES, POINTS, eligibleTracks, searchTracks, playableClipSeconds, shuffle } from './game.mjs';
+import { playClip, playRevealHook, stopAudio } from './audio.mjs';
 
 const $ = id => document.getElementById(id);
-const imported = [];
-let onlineTracks = [];
-let onlineCacheKey = '';
-let onlineOffset = 100;
-let onlineExhausted = false;
+let catalogTracks = [];
+let catalogCacheKey = '';
 let activeSettings;
 let pendingSelection = false;
 let loading = false;
@@ -19,10 +13,13 @@ let category = 'Bollywood';
 let pool = [], deck = [], track, selected, attempt = 0, finished = false, playing = false;
 let score = 0, streak = 0, solved = 0, played = 0;
 let playVersion = 0;
+let fxTimer;
+let confettiFrame;
+
+const CONFETTI_COLORS = ['#16866a', '#3d48c7', '#f59e0b', '#ec4899', '#10b981', '#6366f1', '#fbbf24'];
 
 function selectionSettings() {
   return {
-    source: $('music-source').value,
     category,
     keyword: $('catalog-keyword').value.trim(),
     from: Number($('from').value),
@@ -32,34 +29,144 @@ function selectionSettings() {
   };
 }
 
-function onlineKey(settings) {
+function cacheKey(settings) {
   return `${settings.category}:${settings.keyword.toLowerCase()}`;
 }
 
 function selectionPool(settings) {
-  const tracks = settings.source === 'audius' ? onlineTracks
-    : settings.source === 'demo' ? demoTracks : imported;
-  return eligibleTracks(tracks, settings.category, settings.from, settings.to);
+  return eligibleTracks(catalogTracks, settings.category, settings.from, settings.to);
 }
 
 function sameSettings(a, b) {
-  return a.source === b.source && a.category === b.category
-    && a.from === b.from && a.to === b.to && a.keyword === b.keyword;
+  return a.category === b.category && a.from === b.from && a.to === b.to && a.keyword === b.keyword;
+}
+
+function stopConfetti() {
+  cancelAnimationFrame(confettiFrame);
+  const canvas = $('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx?.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function launchConfettiCanvas() {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = $('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const particles = [];
+  const spawnBurst = (originX, originY, baseAngle, spread, count, power) => {
+    for (let i = 0; i < count; i++) {
+      const angle = baseAngle + (Math.random() - 0.5) * spread;
+      const speed = power * (0.45 + Math.random() * 0.75);
+      particles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 6 + Math.random() * 8,
+        aspect: 0.45 + Math.random() * 0.65,
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.28,
+        tilt: Math.random() * Math.PI * 2,
+        vTilt: 0.1 + Math.random() * 0.18,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        shape: i % 5 === 0 ? 'circle' : 'ribbon',
+        life: 0,
+        maxLife: 115 + Math.random() * 55,
+      });
+    }
+  };
+
+  // Dual side cannons + center burst for a rich full-viewport celebration.
+  spawnBurst(width * 0.08, height * 0.92, -Math.PI * 0.34, 0.72, 46, 19);
+  spawnBurst(width * 0.92, height * 0.92, -Math.PI * 0.66, 0.72, 46, 19);
+  spawnBurst(width * 0.5, height * 0.52, -Math.PI * 0.5, Math.PI * 1.9, 48, 14);
+
+  const frame = () => {
+    ctx.clearRect(0, 0, width, height);
+    let alive = 0;
+    for (const p of particles) {
+      p.life++;
+      if (p.life > p.maxLife) continue;
+      alive++;
+      p.vx *= 0.985;
+      p.vy = p.vy * 0.985 + 0.34;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.vRot;
+      p.tilt += p.vTilt;
+      const alpha = p.life > p.maxLife - 32 ? (p.maxLife - p.life) / 32 : 1;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.scale(1, Math.cos(p.tilt));
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size * p.aspect / 2, p.size, p.size * p.aspect);
+      }
+      ctx.restore();
+    }
+    if (alive > 0) confettiFrame = requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, width, height);
+  };
+  confettiFrame = requestAnimationFrame(frame);
+}
+
+function clearRoundFx() {
+  clearTimeout(fxTimer);
+  stopConfetti();
+  document.body.classList.remove('fx-win', 'fx-miss', 'fx-wrong-step');
+  $('fx-art').replaceChildren();
+  $('fx-banner').hidden = true;
+}
+
+function triggerRoundFx(kind, song = null, points = 0) {
+  clearRoundFx();
+  void document.body.offsetWidth;
+  if (kind === 'wrong-step') {
+    document.body.classList.add('fx-wrong-step');
+    fxTimer = setTimeout(clearRoundFx, 540);
+    return;
+  }
+  $('fx-art').replaceChildren(song ? makeArtwork(song) : '');
+  $('fx-eyebrow').textContent = kind === 'win'
+    ? (streak >= 2 ? `Nailed it · +${points} points · ${streak} streak` : `Nailed it · +${points} points`)
+    : 'Missed it — the song was';
+  $('fx-title').textContent = song?.title ?? '';
+  $('fx-sub').textContent = song ? `${song.artists.join(', ')}${song.year ? ` (${song.year})` : ''}` : '';
+  $('fx-banner').hidden = false;
+  if (kind === 'win') {
+    document.body.classList.add('fx-win');
+    launchConfettiCanvas();
+    fxTimer = setTimeout(clearRoundFx, 2500);
+  } else {
+    document.body.classList.add('fx-miss');
+    fxTimer = setTimeout(clearRoundFx, 2650);
+  }
 }
 
 function updatePool() {
   const settings = selectionSettings();
-  const live = settings.source === 'audius';
-  const needsLoad = live && onlineCacheKey !== onlineKey(settings);
+  const needsLoad = catalogCacheKey !== cacheKey(settings);
   const count = settings.valid && !needsLoad ? selectionPool(settings).length : 0;
-  $('catalog-keyword-label').hidden = !live;
   $('pool').textContent = !settings.valid ? 'Enter a valid release year range.'
-    : loading ? 'Finding tracks…'
-    : needsLoad ? 'Start a game to load verified songs.'
-    : `${count} ${live ? 'verified' : 'playable'} ${count === 1 ? 'track' : 'tracks'} in this selection`;
-  $('new-game').disabled = loading || !settings.valid || (!live && count === 0);
-  $('load-more').hidden = !live || needsLoad || onlineExhausted;
-  $('load-more').disabled = loading || !settings.valid;
+    : loading ? 'Loading tracks…'
+    : needsLoad ? 'Start a new game to apply this selection.'
+    : count === 0 ? 'No songs matched this year range or filter.'
+    : '';
+  $('new-game').disabled = loading || !settings.valid;
   const changed = Boolean(activeSettings && !sameSettings(activeSettings, settings));
   if (changed) {
     if (playing) resetPlayback();
@@ -72,7 +179,7 @@ function updatePool() {
     $('play').disabled = !track;
     $('guess-area').hidden = finished || !track;
     $('answer').hidden = !finished || !track;
-    $('feedback').textContent = track ? '' : 'No verified tracks in this selection.';
+    $('feedback').textContent = track ? '' : 'No tracks in this selection.';
   }
   pendingSelection = changed;
   document.querySelectorAll('#presets button').forEach(button => {
@@ -106,9 +213,9 @@ function resetPlayback(completed = false) {
   playing = false;
   $('stage').classList.remove('playing');
   $('play').textContent = '▶';
-  $('play').setAttribute('aria-label', completed ? 'Replay clip' : 'Play clip');
-  $('play-label').textContent = completed ? 'Replay the snippet' : 'Play the snippet';
-  if (!completed) renderPlaybackPosition(0, track ? clipSeconds(track.duration, attempt) : 0);
+  $('play').setAttribute('aria-label', finished ? 'Replay hook' : completed ? 'Replay clip' : 'Play clip');
+  $('play-label').textContent = finished ? 'Replay the main hook' : completed ? 'Replay the snippet' : 'Play the snippet';
+  if (!completed) renderPlaybackPosition(0, track ? playableClipSeconds(track, attempt) : 0);
 }
 
 function clearGuess() {
@@ -134,7 +241,7 @@ function renderAttempt() {
   });
   $('attempt-label').textContent = `Attempt ${attempt + 1} of 6`;
   $('clip-label').textContent = `${CLIP_PERCENTAGES[attempt]}% unlocked`;
-  renderPlaybackPosition(0, track ? clipSeconds(track.duration, attempt) : 0);
+  renderPlaybackPosition(0, track ? playableClipSeconds(track, attempt) : 0);
 }
 
 function showMysteryRecord() {
@@ -144,11 +251,14 @@ function showMysteryRecord() {
 }
 
 function nextTrack() {
+  clearRoundFx();
   resetPlayback();
   showMysteryRecord();
   clearGuess();
   attempt = 0;
   finished = false;
+  $('answer').classList.remove('won', 'missed');
+  $('stage-artwork').classList.remove('reveal-pop');
   if (!deck.length) {
     deck = shuffle(pool);
     if (deck.length > 1 && deck.at(-1)?.id === track?.id) {
@@ -163,39 +273,34 @@ function nextTrack() {
   $('skip-unavailable').hidden = true;
   $('guess-area').hidden = !track;
   $('play').disabled = !track;
-  $('feedback').textContent = track ? '' : 'No verified tracks in this year range. Choose another range or load more.';
+  $('feedback').textContent = track ? '' : 'No songs matched this year range or filter. Try another era.';
   renderAttempt();
 }
 
 async function startGame() {
   const settings = selectionSettings();
   if (loading || !settings.valid) return;
+  clearRoundFx();
   resetPlayback();
   showMysteryRecord();
-  const live = settings.source === 'audius';
-  if (live && onlineCacheKey !== onlineKey(settings)) {
+  if (catalogCacheKey !== cacheKey(settings)) {
     loading = true;
     $('play').disabled = true;
     $('guess-area').hidden = true;
     $('answer').hidden = true;
     $('skip-unavailable').hidden = true;
-    $('round-title').textContent = 'Finding music…';
-    $('stage-caption').textContent = 'Loading verified catalog';
+    $('round-title').textContent = 'Loading music…';
+    $('stage-caption').textContent = 'Preparing your playlist';
     $('feedback').textContent = '';
     updatePool();
     try {
-      onlineTracks = await loadAudiusTracks(settings.category, settings.keyword, AbortSignal.timeout(25000));
-      onlineCacheKey = onlineKey(settings);
-      onlineOffset = settings.keyword ? 100 : (verifiedLibraryPages[settings.category] || 1) * 100;
-      onlineExhausted = false;
+      const loaded = await loadMixedCatalog(settings.category, settings.keyword, [], AbortSignal.timeout(20000));
+      catalogTracks = loaded.length || settings.keyword ? loaded : demoTracks.filter(item => item.category === settings.category);
+      catalogCacheKey = cacheKey(settings);
     } catch (error) {
-      activeSettings = settings;
-      pendingSelection = false;
-      pool = deck = [];
-      nextTrack();
-      $('feedback').textContent = 'Audius is unavailable. Retry or choose another music library.';
+      catalogTracks = demoTracks.filter(item => item.category === settings.category);
+      catalogCacheKey = '';
       console.error(error);
-      return;
     } finally {
       loading = false;
       updatePool();
@@ -207,13 +312,8 @@ async function startGame() {
   deck = shuffle(pool);
   score = streak = solved = played = 0;
   $('game-category').textContent = `${settings.category} · ${settings.from === 1900 && settings.to === 2026 ? 'All years' : `${settings.from}–${settings.to}`}`;
-  const demoMode = settings.source === 'demo';
-  $('library-label').textContent = live ? 'Release-verified music · Audius' : demoMode ? 'Original demo library' : 'Your imported music';
-  $('library-heading').textContent = 'About the library';
-  $('library-description').textContent = live
-    ? `${pool.length} release-verified songs in this game. Original dates come from independent release metadata. Hollywood includes English hits and film music.`
-    : demoMode ? 'Original instrumental tracks with fictional credits.' : `${imported.length} imported tracks available in this browser session.`;
-  $('provider-link').hidden = !live;
+  $('library-label').textContent = 'Live music ready';
+  $('library-description').textContent = 'Blends verified full-length Audius recordings and official Apple Music 30-second previews with original release years.';
   renderStats();
   nextTrack();
   updatePool();
@@ -237,46 +337,39 @@ $('presets').addEventListener('click', event => {
   updatePool();
 });
 for (const id of ['from', 'to', 'catalog-keyword']) $(id).addEventListener('input', updatePool);
-$('music-source').addEventListener('change', updatePool);
 $('new-game').addEventListener('click', startGame);
-$('load-more').addEventListener('click', async () => {
-  const settings = selectionSettings();
-  if (loading || settings.source !== 'audius' || onlineCacheKey !== onlineKey(settings)) return;
-  loading = true;
-  updatePool();
-  try {
-    const tracks = await loadAudiusTracks(settings.category, settings.keyword, AbortSignal.timeout(25000), onlineOffset);
-    const known = new Set(onlineTracks.map(item => item.recordingKey));
-    const additional = tracks.filter(item => !known.has(item.recordingKey));
-    onlineTracks.push(...additional);
-    onlineOffset += 100;
-    onlineExhausted = additional.length === 0;
-    if (activeSettings?.source === 'audius' && onlineKey(activeSettings) === onlineKey(settings)) {
-      const eligible = eligibleTracks(additional, activeSettings.category, activeSettings.from, activeSettings.to);
-      pool.push(...eligible);
-      deck = shuffle([...deck, ...eligible]);
-      $('library-description').textContent = `${pool.length} release-verified songs. Original dates come from independent release metadata.`;
-      if (!track && pool.length) nextTrack();
-    }
-    $('feedback').textContent = additional.length ? `Loaded ${additional.length} more catalog tracks.` : 'No additional verified songs found in this search.';
-  } catch (error) {
-    $('feedback').textContent = 'Could not load more tracks. Please retry.';
-    console.error(error);
-  } finally {
-    loading = false;
-    updatePool();
-  }
-});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && playing) resetPlayback();
 });
 
+async function startRevealPlayback(song) {
+  if (!song || pendingSelection) return;
+  const version = ++playVersion;
+  playing = true;
+  $('play').textContent = '■';
+  $('play').setAttribute('aria-label', 'Stop song');
+  $('play-label').textContent = 'Loading the hook…';
+  try {
+    const seconds = await playRevealHook(song, () => resetPlayback(true), () => {
+      if (version === playVersion) resetPlayback();
+    }, (elapsed, duration) => {
+      if (version === playVersion) renderPlaybackPosition(elapsed, duration);
+    });
+    if (version !== playVersion || seconds === undefined) return;
+    $('stage').classList.add('playing');
+    $('play-label').textContent = 'Playing the main hook…';
+  } catch {
+    if (version === playVersion) resetPlayback();
+  }
+}
+
 $('play').addEventListener('click', async () => {
   if (playing) return resetPlayback();
   if (!track || pendingSelection) return;
+  if (finished) return startRevealPlayback(track);
   const version = ++playVersion;
   playing = true;
-  renderPlaybackPosition(0, clipSeconds(track.duration, attempt));
+  renderPlaybackPosition(0, playableClipSeconds(track, attempt));
   $('play').textContent = '■';
   $('play').setAttribute('aria-label', 'Stop clip');
   $('play-label').textContent = 'Loading audio…';
@@ -306,12 +399,18 @@ function makeArtwork(song) {
   cover.className = 'track-art';
   cover.setAttribute('aria-hidden', 'true');
   cover.textContent = '♪';
-  if (song.artwork) {
+  const sources = [song.artwork, ...(song.artworkMirrors ?? [])].filter(Boolean);
+  if (sources.length) {
     const image = document.createElement('img');
     image.alt = '';
     image.loading = 'lazy';
-    image.addEventListener('error', () => image.remove(), { once: true });
-    image.src = song.artwork;
+    let index = 0;
+    image.addEventListener('error', () => {
+      index++;
+      if (index < sources.length) image.src = sources[index];
+      else image.remove();
+    });
+    image.src = sources[0];
     cover.append(image);
   }
   return cover;
@@ -337,7 +436,7 @@ $('search').addEventListener('input', () => {
   $('results').replaceChildren();
   $('results').hidden = !query;
   const searchBounds = $('search').getBoundingClientRect();
-  $('results').classList.toggle('above', window.innerHeight - searchBounds.bottom < 220 && searchBounds.top > 220);
+  $('results').classList.toggle('above', window.innerHeight - searchBounds.bottom < 240 && searchBounds.top > 240);
   for (const match of matches.slice(0, 40)) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -376,6 +475,8 @@ function finishRound(correct) {
   if (correct) { score += POINTS[attempt]; streak++; solved++; }
   else streak = 0;
   $('guess-area').hidden = true;
+  $('answer').classList.toggle('won', correct);
+  $('answer').classList.toggle('missed', !correct);
   $('answer').hidden = false;
   $('answer-status').textContent = correct ? `Correct! +${POINTS[attempt]} points` : 'Good try! The answer was…';
   $('answer-title').textContent = track.title;
@@ -384,14 +485,22 @@ function finishRound(correct) {
   $('year-source').hidden = !track.yearSource;
   if (track.yearSource) $('year-source').href = track.yearSource;
   $('stage-artwork').replaceChildren(makeArtwork(track));
+  $('stage-artwork').classList.remove('reveal-pop');
+  void $('stage-artwork').offsetWidth;
+  $('stage-artwork').classList.add('reveal-pop');
   $('stage-artwork').hidden = false;
   $('record').hidden = true;
   $('answer-link').hidden = !track.sourceUrl;
-  if (track.sourceUrl) $('answer-link').href = track.sourceUrl;
+  if (track.sourceUrl) {
+    $('answer-link').href = track.sourceUrl;
+    $('answer-link').textContent = track.source === 'itunes' ? 'Listen on Apple Music' : 'Listen on Audius';
+  }
   $('stage-caption').textContent = correct ? 'Track identified' : 'Track revealed';
   $('feedback').textContent = '';
   renderStats();
   renderAttempt();
+  triggerRoundFx(correct ? 'win' : 'miss', track, POINTS[attempt]);
+  startRevealPlayback(track);
 }
 
 function guess(skip) {
@@ -402,6 +511,7 @@ function guess(skip) {
   attempt++;
   clearGuess();
   renderAttempt();
+  if (!skip) triggerRoundFx('wrong-step');
   $('feedback').textContent = skip ? 'More audio unlocked.' : 'Try again with a longer snippet.';
 }
 $('submit').addEventListener('click', () => guess(false));
@@ -413,40 +523,7 @@ $('skip-unavailable').addEventListener('click', () => {
   nextTrack();
 });
 $('how').addEventListener('click', () => $('help-dialog').showModal());
-$('import-open').addEventListener('click', () => $('import-dialog').showModal());
 for (const button of document.querySelectorAll('.close')) button.addEventListener('click', () => button.closest('dialog').close());
 
-$('import-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = new FormData(form);
-  const button = form.querySelector('button[type=submit]');
-  const title = data.get('title').trim();
-  const artists = data.get('artists').split(',').map(artist => artist.trim()).filter(Boolean);
-  if (!title || !artists.length) { $('import-status').textContent = 'Enter a song title and at least one artist.'; return; }
-  button.disabled = true;
-  $('import-status').textContent = 'Checking audio…';
-  try {
-    const file = data.get('audio');
-    const duration = await getAudioDuration(file);
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error('Invalid duration');
-    const candidate = { id: crypto.randomUUID(), title, artists, movie: data.get('movie').trim(), category: data.get('category'),
-      year: Number(data.get('year')), duration, file, source: 'imported' };
-    const song = verifyTrackYear(candidate, verifiedRecordings);
-    if (!song) { $('import-status').textContent = 'This song could not be matched to a verified original release.'; return; }
-    if (candidate.year !== song.year) { $('import-status').textContent = `The verified release year is ${song.year}. Update the year and try again.`; return; }
-    if (imported.some(item => item.recordingKey === song.recordingKey)) { $('import-status').textContent = 'This song is already in your library.'; return; }
-    imported.push(song);
-    const importedOption = $('music-source').querySelector('[value=imported]');
-    importedOption.disabled = false;
-    importedOption.textContent = `My imported music (${imported.length})`;
-    updatePool();
-    form.reset();
-    $('import-status').textContent = `Added ${song.title}. Add more tracks or select My imported music in the library menu.`;
-  } catch (error) {
-    $('import-status').textContent = 'Could not read this audio file. Try a supported full recording.';
-    console.error(error);
-  } finally { button.disabled = false; }
-});
 updatePool();
 startGame();
